@@ -9,7 +9,7 @@
 
   在显式建模[聚合](../../glossary.md#aggregate)的业务能力内部，以各[聚合根](../../glossary.md#aggregate)作为目录边界，将其拥有的[实体](../../glossary.md#aggregate)、[值对象](../../glossary.md#value-object)及专属领域规则放在一起，如 `Ordering/Order/`。跨聚合的领域概念仅在具有明确共享职责时单独组织。没有聚合模型的代码无需为此引入聚合。
 
-  Application 以技术职责作为一级目录，例如 `RequestHandlers/`、`Services/` 或 `Stores/`。同类文件较多且进一步分组有助于查找时，再按稳定的领域或功能边界设置子目录，例如 `RequestHandlers/Ordering/CreateOrder.cs`。
+  Application 与 Host 以技术职责作为一级目录，例如 Application 的 `RequestHandlers/`、`Services/` 或 `Stores/`，以及 Host 的 `Endpoints/` 或 `Authentication/`。同类文件较多且进一步分组有助于查找时，再按稳定的领域或功能边界设置子目录，例如 `RequestHandlers/Ordering/CreateOrder.cs` 或 `Endpoints/Ordering/OrderEndpoints.cs`。
 
   Contract 项目中的 `Models/` 与 `Requests/` 可在分组有助于查找时，各自按稳定业务边界设置子目录。同级目录沿用一致的划分原则，不为分组设置固定的文件数量阈值。
 
@@ -39,11 +39,13 @@
 | 仓库 | 新仓库与独立文档文件名使用[全小写连字符命名](../../glossary.md#naming-case)。工具按约定识别的文件保留标准名称。 | `order-service`、`docs/order-lifecycle.md`、`README.md` |
 | 源码与测试 | 新仓库使用 `src/` 与 `tests/`。相关代码按 STY-02 放在所属技术职责或功能内，具有明确共用职责后再提取。 | `src/Orders.Domain/Orders/`、`tests/Orders.Domain.Tests/Orders/` |
 | C# | 文件名与主类型同名，默认一个文件一个顶级类型。拆分 partial 类型时加表示用途的后缀。 | `OrderService.cs`、`OrderEditor.Validation.cs`、`OrderClient.g.cs` |
-| C# 分层 | 分层服务的 Domain、Application、Contract、Infrastructure 和 Host 放在所属项目或等效目录。使用项目命名空间及有实际意义的子命名空间。移动文件时保留已发布的契约命名空间和序列化格式。 | `Orders.Application/RequestHandlers/Ordering/`、`Orders.Application/Stores/`、`Orders.Contract/Requests/`；显式建模的[聚合](../../glossary.md#aggregate)可将 `Order.cs` 及其拥有的 `OrderLine.cs` 同放在 `Orders.Domain/Ordering/Order/`。 |
+| C# 分层 | 分层服务的 Domain、Application、Contract、Infrastructure 和 Host 放在所属项目或等效目录。使用项目命名空间，确有边界含义时再增加子命名空间。移动文件时保留已发布的契约命名空间和序列化格式。 | `Orders.Application/RequestHandlers/Ordering/`、`Orders.Application/Stores/`、`Orders.Contract/Requests/`；显式建模的[聚合](../../glossary.md#aggregate)可将 `Order.cs` 及其拥有的 `OrderLine.cs` 同放在 `Orders.Domain/Ordering/Order/`。 |
 | C# 契约 | 操作的请求与直接响应同放在 `Requests/` 下的 `<Operation>Request.cs`。共用模型与枚举放在 `Models/`，服务接口放在契约项目根目录。可选子目录遵循 STY-02。 | `Requests/Ordering/CreateOrderRequest.cs` 包含 `CreateOrderRequest` 与 `CreateOrderResponse`；`Models/Ordering/OrderSummary.cs` 包含可复用的 `OrderSummary`。 |
 | [Blazor](../../glossary.md#blazor) | Razor 标记、可选后台代码和隔离样式就近放置。公开静态资源放入 `wwwroot/`。 | `OrderSummary.razor`、`OrderSummary.razor.cs`、`OrderSummary.razor.css` |
 | [Vue](../../glossary.md#vue) 与 [TypeScript](../../glossary.md#ts) | 组件文件用大驼峰。其他模块及功能目录用全小写连字符命名。仅在明确的功能或包入口使用 `index.ts`。 | `src/features/orders/OrderSummary.vue`、`order-client.ts` |
 | 测试 | 独立测试项目放在仓库级 `tests/` 或等效的独立测试树中，与生产 `src/` 分离。单个功能的测试沿用被测源码在源项目内的相对目录结构。用名称或目录区分单元、集成与端到端测试。保留所选技术栈要求的其他合理布局。 | `src/Orders/Payments/OrderService.cs` → `tests/Orders.Tests/Payments/OrderServiceTests.cs` |
+
+C# 文件路径用于导航，不必与[命名空间](../../glossary.md#csharp-namespace)逐级对应。项目根命名空间足以表达边界且没有名称冲突时，可沿用根命名空间，尤其是内部 Host 实现。例如，`Orders.Host/Endpoints/Ordering/OrderEndpoints.cs` 可声明 `namespace Orders.Host;`。保留具有实际边界意义的命名空间，已发布名称遵循[兼容规范](api-data-standards.md)。共享 EditorConfig 设置 `dotnet_style_namespace_match_folder = false`，语义边界及名称冲突由审查核对。
 
 文件名、布局、归属和依赖方向由审查或项目结构检查执行。EditorConfig 根据文件路径选择设置。
 
@@ -73,9 +75,12 @@
 
 - **STY-04 MUST（必须）** 手写 C# 遵循下表映射规则。新建单命名空间文件用文件范围命名空间。含多个命名空间的文件可保留块范围写法，直至拆分。修改导入时删除未使用的 `using`。
 
+  项目选择的 C# 语言版本为 14 或更新版本时，扩展成员统一使用[扩展块](../../glossary.md#extension-block)声明。更低的语言目标使用其支持的扩展语法。按固定工具链及项目的 `LangVersion` 设置确定所选语言版本。声明形式由审查核对，共享 EditorConfig 没有对应的扩展块偏好设置。
+
 | 写法 | EditorConfig 键与取值 |
 | --- | --- |
 | 新建单命名空间文件采用文件范围命名空间。 | `csharp_style_namespace_declarations = file_scoped:warning` |
+| 按语义边界选择命名空间，不要求命名空间包含每一级目录。 | `dotnet_style_namespace_match_folder = false` |
 | 将 using 指令放在命名空间外。 | `csharp_using_directive_placement = outside_namespace:warning` |
 | 所有 using 指令统一按字母顺序排列，包括 System。 | `dotnet_sort_system_directives_first = false` |
 | using 指令放在同一组，组内不插空行。 | `dotnet_separate_import_directive_groups = false` |

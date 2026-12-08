@@ -9,7 +9,7 @@ This is the shared style for C#, [TypeScript](../../glossary.md#ts) and [CSS](..
 
   Within a business capability that explicitly models [aggregates](../../glossary.md#aggregate), use each [aggregate root](../../glossary.md#aggregate) as the directory boundary for the [entities](../../glossary.md#aggregate), [value objects](../../glossary.md#value-object) and domain rules it owns, such as `Ordering/Order/`. Organize cross-aggregate domain concepts separately only when they have a clear shared responsibility. Code without an aggregate model need not introduce one.
 
-  Application uses technical responsibilities as its first directory level, for example `RequestHandlers/`, `Services/` or `Stores/`. When a technical group has enough related files for further grouping to improve navigation, add subdirectories by stable domain or feature boundary, for example `RequestHandlers/Ordering/CreateOrder.cs`.
+  Application and Host use technical responsibilities as their first directory level. Examples include `RequestHandlers/`, `Services/` or `Stores/` in Application and `Endpoints/` or `Authentication/` in Host. When a technical group has enough related files for further grouping to improve navigation, add subdirectories by stable domain or feature boundary, for example `RequestHandlers/Ordering/CreateOrder.cs` or `Endpoints/Ordering/OrderEndpoints.cs`.
 
   In Contract projects, `Models/` and `Requests/` may each have subdirectories by stable business boundary when grouping improves navigation. Apply the same organizing principle to sibling directories; do not impose a fixed file-count threshold for grouping.
 
@@ -39,11 +39,13 @@ The two-space section sets `indent_size = 2` and `tab_width = 2`. The legacy sol
 | Repository | Use lowercase [kebab-case](../../glossary.md#naming-case) for new repository names and standalone documentation filenames. Preserve standard names that tools discover. | `order-service`, `docs/order-lifecycle.md`, `README.md` |
 | Source and tests | Use `src/` and `tests/` in new repositories. Keep related code within its owning technical responsibility or feature under STY-02, and move it into shared code once it has a clear shared responsibility. | `src/Orders.Domain/Orders/`, `tests/Orders.Domain.Tests/Orders/` |
 | C# | Match the primary type and filename. Use one top-level type per file by default. Use a purpose suffix for split partial types. | `OrderService.cs`, `OrderEditor.Validation.cs`, `OrderClient.g.cs` |
-| C# layers | In a layered service, put Domain, Application, Contract, Infrastructure and Host in their owning projects or equivalent folders. Use the project namespace and meaningful subnamespaces. Preserve published contract namespaces and serialized formats when moving files. | `Orders.Application/RequestHandlers/Ordering/`, `Orders.Application/Stores/`, `Orders.Contract/Requests/`; an explicitly modeled [aggregate](../../glossary.md#aggregate) can keep `Order.cs` and its owned `OrderLine.cs` in `Orders.Domain/Ordering/Order/`. |
+| C# layers | In a layered service, put Domain, Application, Contract, Infrastructure and Host in their owning projects or equivalent folders. Use the project namespace, adding subnamespaces for meaningful boundaries where needed. Preserve published contract namespaces and serialized formats when moving files. | `Orders.Application/RequestHandlers/Ordering/`, `Orders.Application/Stores/`, `Orders.Contract/Requests/`; an explicitly modeled [aggregate](../../glossary.md#aggregate) can keep `Order.cs` and its owned `OrderLine.cs` in `Orders.Domain/Ordering/Order/`. |
 | C# contracts | Put an operation's request and direct response together in `<Operation>Request.cs` under `Requests/`. Keep reusable models and enums in `Models/` and the service interface at the contract root. Optional subdirectories follow STY-02. | `Requests/Ordering/CreateOrderRequest.cs` holds `CreateOrderRequest` and `CreateOrderResponse`; `Models/Ordering/OrderSummary.cs` holds a reusable `OrderSummary`. |
 | [Blazor](../../glossary.md#blazor) | Place Razor markup, optional code-behind and isolated styles together. Keep public assets in `wwwroot/`. | `OrderSummary.razor`, `OrderSummary.razor.cs`, `OrderSummary.razor.css` |
 | [Vue](../../glossary.md#vue) and [TypeScript](../../glossary.md#ts) | Use PascalCase for component filenames and lowercase kebab-case for other modules and feature directories. Use `index.ts` at intentional feature or package entry points. | `src/features/orders/OrderSummary.vue`, `order-client.ts` |
 | Tests | Place independent test projects in repository-level `tests/` or an equivalent dedicated test tree separate from production `src/`. Mirror the source project's relative directory structure for tests of individual features. Distinguish unit, integration and end-to-end suites by name or directory. Preserve other reasonable layouts required by the selected stack. | `src/Orders/Payments/OrderService.cs` → `tests/Orders.Tests/Payments/OrderServiceTests.cs` |
+
+C# file paths support navigation and need not map directory by directory to [namespaces](../../glossary.md#csharp-namespace). Use the project root namespace when it sufficiently expresses the boundary and causes no name conflicts, particularly for internal Host implementations. For example, `Orders.Host/Endpoints/Ordering/OrderEndpoints.cs` may declare `namespace Orders.Host;`. Retain namespaces that express meaningful boundaries and follow the [compatibility rules](api-data-standards.md) for published names. The shared EditorConfig sets `dotnet_style_namespace_match_folder = false`; review verifies semantic boundaries and name collisions.
 
 Review or a repository structure check enforces filenames, layout, ownership and dependency direction. EditorConfig selects settings by path.
 
@@ -73,9 +75,12 @@ Use PascalCase for public fields required by existing interfaces. Preserve exter
 
 - **STY-04 MUST** follow the EditorConfig rules below in handwritten C#. Use file-scoped namespaces for new single-namespace files. A file with multiple namespaces may retain block-scoped namespaces until it is split. Remove unused `using` directives when editing imports.
 
+  When the project's selected C# language version is 14 or later, declare extension members with [extension blocks](../../glossary.md#extension-block). Earlier language targets use extension syntax they support. Determine the selected language version from the pinned toolchain and any project `LangVersion` setting. Review verifies the declaration form; the shared EditorConfig has no dedicated extension-block preference.
+
 | Convention | EditorConfig key and value |
 | --- | --- |
 | Use file-scoped namespaces in new single-namespace files. | `csharp_style_namespace_declarations = file_scoped:warning` |
+| Choose namespaces by semantic boundaries rather than requiring every folder segment to appear in the namespace. | `dotnet_style_namespace_match_folder = false` |
 | Place imports outside the namespace. | `csharp_using_directive_placement = outside_namespace:warning` |
 | Sort imports in one alphabetical sequence, including System imports. | `dotnet_sort_system_directives_first = false` |
 | Keep a single import group without a blank separator. | `dotnet_separate_import_directive_groups = false` |

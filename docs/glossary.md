@@ -1556,6 +1556,8 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | English term / abbreviation | 中文规范用语 |
 | --- | --- |
 | [EditorConfig](#editorconfig) | 编辑器配置规范 |
+| [C# namespace](#csharp-namespace) | C# 命名空间 |
+| [Extension block](#extension-block) | 扩展块 |
 | [C# record](#csharp-record) | C# 记录类型 |
 | [Named argument](#named-argument) | 具名参数 |
 | [Prettier](#prettier) | Prettier 格式化工具 |
@@ -1573,6 +1575,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A file-based convention for sharing text and formatting settings across editors. Language tools may recognize additional keys, so run the repository's checks to enforce its rules.
 
 **中：** 通过配置文件跨编辑器共享文本与格式规则的规范。语言工具还可能识别扩展键，仓库应运行实际检查来执行规则。
+
+### CSharp namespace
+
+**C# namespace · C# 命名空间**
+
+**EN:** A named scope that contributes to a type's qualified name and organizes its semantic boundary. It is declared in source and need not reproduce the file's folder path. The project root namespace can be sufficient; published qualified names remain part of compatibility. See the [namespace/folder preference](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0130).
+
+**中：** 参与类型限定名称、表达语义边界的命名范围。它由源码声明，不必复制文件的目录路径。项目根命名空间可以足够表达边界，已发布的限定名称仍受兼容要求约束。参见[命名空间与目录匹配偏好](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0130)。
+
+### Extension block
+
+**Extension block · 扩展块**
+
+**EN:** C# 14's `extension(...)` declaration groups extension members for a receiver type inside a top-level, nongeneric static class. Earlier C# versions declare extension methods with a `this` receiver parameter. The compiler's selected language version determines which syntax is available. See the [C# extension reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/extension).
+
+**中：** C# 14 的 `extension(...)` 声明，在顶级非泛型静态类中按接收类型组织扩展成员。更早的 C# 版本通过带 `this` 的接收参数声明扩展方法。编译器所选语言版本决定可用语法。参见 [C# 扩展声明参考](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/extension)。
 
 ### CSharp record
 
