@@ -431,8 +431,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [I/O — Input/Output](#io) | 输入／输出 |
 | [Operation result / expected business failure](#operation-result) | 操作结果／预期业务失败 |
 | [Runtime exception / custom exception](#runtime-exception) | 运行时异常／自定义异常 |
+| [Structured error identifier](#structured-error-identifier) | 结构化错误标识 |
 | [Try pattern](#try-pattern) | Try 形式 |
-| [Union type / discriminator](#union-type) | 联合类型／判别值 |
+| [Union type / discriminator / exhaustive handling](#union-type) | 联合类型／判别值／穷尽处理 |
 | [TODO — To Do](#todo) | 待办注释 |
 | [Dependency lockfile / locked install](#dependency-lock) | 依赖锁文件／锁定安装 |
 | [Correlation ID](#correlation-id) | 关联 ID |
@@ -552,21 +553,29 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **中：** 通过语言异常处理机制传播的带类型运行时状况。平台和标准库类型表达既有语义；已有类型不足时，自定义类型增加调用方需要区分的含义。内部异常类型及诊断消息与稳定的公开错误码分开。此处的异常不同于政策上的[例外豁免](#exception)。
 
+### Structured error identifier
+
+**Structured error identifier · 结构化错误标识**
+
+**EN:** A documented machine-readable error identifier supplied by an underlying platform or provider as a structured field or value. It can be a string or number; classification follows its documented meaning rather than diagnostic message wording or an ad hoc tag. The relevant adapter interprets it without coupling internal business flow to transport status codes.
+
+**中：** 底层平台或提供方通过结构化字段或值提供、有文档说明的机器可读错误标识。它可以是字符串或数字；分类依据其有文档说明的含义，而非诊断消息文案或临时标签。由对应适配层解释它，避免内部业务流程与传输状态码耦合。
+
 ### Try pattern
 
 **Try pattern · Try 形式**
 
-**EN:** An API shape that makes expected failure a normal return path instead of an exception. In C#, `TryXxx` may communicate success with `bool` and an `out` value, or return a named result containing the outcome and relevant data. The form should fit the operation and its callers rather than a fixed count of parameters.
+**EN:** An API shape that makes expected failure a normal return path instead of an exception, preferred when callers only need to distinguish success from failure. In C#, `TryXxx` may communicate success with `bool` and an `out` value, or return a named result containing the outcome and relevant data. The form should fit the operation and its callers rather than a fixed count of parameters; callers needing distinct meaningful failure cases use a declared typed result and closed case model.
 
-**中：** 将预期失败表达为正常返回路径而非异常的 API 形式。在 C# 中，`TryXxx` 可用 `bool` 表达成功与否并通过 `out` 返回值，也可返回包含结果及相关数据的具名类型。具体形式应适合操作与调用方，不取决于固定的参数数量。
+**中：** 将预期失败表达为正常返回路径而非异常的 API 形式，适合优先用于调用方只需区分成功与失败的情况。在 C# 中，`TryXxx` 可用 `bool` 表达成功与否并通过 `out` 返回值，也可返回包含结果及相关数据的具名类型。具体形式应适合操作与调用方，不取决于固定的参数数量；需要区分多个有意义失败的调用方使用已声明的类型化结果及封闭分支模型。
 
 ### Union type
 
-**Union type / discriminator · 联合类型／判别值**
+**Union type / discriminator / exhaustive handling · 联合类型／判别值／穷尽处理**
 
-**EN:** A type representing exactly one of a finite set of alternatives, each of which may have a different data shape. A discriminator is an explicit value that identifies the active case when it is needed, especially across an external contract. It is part of the contract's meaning and is distinct from display text. Use language or framework support available in the project's pinned toolchain.
+**EN:** A type representing exactly one of a finite set of alternatives, each of which may have a different data shape. Exhaustive handling accounts for every declared case. A discriminator is an explicit value that identifies the active case when it is needed, especially across an external contract. It is part of the contract's meaning and is distinct from display text. Use language or framework support available in the project's pinned toolchain.
 
-**中：** 表示有限候选分支中恰好一个分支的类型，各分支可以具有不同的数据结构。需要识别实际分支时，尤其是在对外契约中，判别值是明确标识该分支的值，属于契约语义，不等同于展示文案。使用项目固定工具链已支持的语言或框架能力。
+**中：** 表示有限候选分支中恰好一个分支的类型，各分支可以具有不同的数据结构。穷尽处理覆盖每一个已声明分支。需要识别实际分支时，尤其是在对外契约中，判别值是明确标识该分支的值，属于契约语义，不等同于展示文案。使用项目固定工具链已支持的语言或框架能力。
 
 ### TODO
 
