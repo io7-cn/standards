@@ -1325,6 +1325,10 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | English term / abbreviation | 中文规范用语 |
 | --- | --- |
 | [Observability](#observability) | 可观测性 |
+| [Instrumentation](#instrumentation) | 插桩 |
+| [Gateway / proxy](#gateway-and-proxy) | 网关／代理 |
+| [Distributed tracing / span / trace context](#distributed-tracing) | 分布式追踪／跨度／链路上下文 |
+| [Metric dimension / cardinality](#metric-cardinality) | 指标维度／基数 |
 | [Runbook](#runbook) | 运维操作手册 |
 | [On-call](#on-call) | 值班 |
 | [Incident commander](#incident-commander) | 故障指挥人 |
@@ -1341,6 +1345,38 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** The ability to investigate system behavior from signals such as logs, metrics and traces. It supports diagnosis beyond known alert conditions.
 
 **中：** 通过日志、指标、链路追踪等信号理解系统行为，可用于排查未被预设告警覆盖的问题。
+
+### Gateway and proxy
+
+**Gateway / proxy · 网关／代理**
+
+**EN:** An intermediary that receives and forwards requests to another component. A gateway commonly provides an entry point with routing or policy checks. Such components may emit access logs and telemetry before the application handles a request, so their data-capture settings need their own review.
+
+**中：** 接收请求并转发给另一组件的中间组件。网关通常提供带路由或策略检查的入口。这些组件可能在应用处理请求前发出访问日志及遥测，因此其数据采集配置须单独审查。
+
+### Instrumentation
+
+**Instrumentation · 插桩**
+
+**EN:** Code or framework hooks that produce telemetry about operations. Automatic instrumentation commonly covers requests and dependency calls; manual instrumentation adds signals with distinct business meaning or fills coverage gaps. Overlapping instrumentation needs clear ownership to avoid duplicate signals.
+
+**中：** 产生操作遥测的代码或框架挂钩。自动插桩通常覆盖请求与依赖调用；手工插桩补充不同的业务语义或采集缺口。重叠插桩须明确责任，避免重复信号。
+
+### Distributed tracing
+
+**Distributed tracing / span / trace context · 分布式追踪／跨度／链路上下文**
+
+**EN:** Connecting timed operations, called spans, across components to investigate a flow. Propagated trace context or explicit links can relate asynchronous work without requiring one long-lived trace. Correlation data must remain nonsensitive. [W3C Trace Context](https://www.w3.org/TR/trace-context/) defines a portable request-context format.
+
+**中：** 关联跨组件的计时操作（跨度），以调查一个流程。传播链路上下文或使用显式关联链接，可关联异步工作，无需维持单条长时间持续的调用链。关联数据须保持不敏感。[W3C Trace Context](https://www.w3.org/TR/trace-context/) 定义了可移植的请求上下文格式。
+
+### Metric cardinality
+
+**Metric dimension / cardinality · 指标维度／基数**
+
+**EN:** A dimension is a label used to group metric measurements; cardinality is the number of distinct value combinations. Per-request identifiers and raw URLs can make it grow without useful bounds. Keep dimensions and value sets reviewed and bounded; a retry count or queue-wait duration is a measurement, not a unique label. See the [metrics explanation](https://opentelemetry.io/docs/concepts/signals/metrics/).
+
+**中：** 维度是用于分组指标测量值的标签；基数是不同取值组合的数量。逐请求标识与原始 URL 可能使其无有效上界地增长。维度及取值集合须经审查并保持有限；重试计数或队列等待时长是测量值，不是唯一标签。参见[指标说明](https://opentelemetry.io/docs/concepts/signals/metrics/)。
 
 ### Runbook
 
@@ -1461,9 +1497,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **Telemetry · 遥测**
 
-**EN:** Operational signals emitted for collection and analysis, such as logs, metrics and traces. They must not carry unauthorized sensitive data.
+**EN:** Operational signals emitted for collection and analysis, such as logs, metrics and traces. They must not carry sensitive data or raw request, response or job payloads.
 
-**中：** 为收集和分析而输出的运行信号，如日志、指标和链路追踪，不得包含未经授权的敏感数据。
+**中：** 为收集和分析而输出的运行信号，如日志、指标和链路追踪，不得包含敏感数据及原始请求、响应或作业载荷。
 
 ## 技术栈 · Technology stack
 

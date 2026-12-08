@@ -30,7 +30,12 @@
 
   对互斥且数据形态不同的有限分支，优先使用项目固定版本的语言或框架支持的[联合类型](../../glossary.md#union-type)，避免组合标志位和无关的可空字段。各分支只携带自身需要的数据，必需字段必须提供。仅对同一分支内确实可独立缺省的值使用可空字段，不用可空字段容纳其他分支的数据。对外可见的分支及其[判别值](../../glossary.md#union-type)遵循[契约兼容规范](api-data-standards.md)。
 
-- **COD-04 MUST（必须）** 使用结构化日志，在可用时带[关联 ID](../../glossary.md#correlation-id)。Debug 用于诊断，Information 用于有意义的状态变化，Warning 用于可恢复异常，Error 用于失败操作。避免传播链上重复记错，脱敏敏感字段并限制指标标签基数。
+- **COD-04 MUST（必须）** 使用结构化日志，在可用时带[关联 ID](../../glossary.md#correlation-id)。Debug 用于诊断，Information 用于有意义的状态变化，Warning 用于可恢复异常，Error 用于失败操作。避免传播链上重复记错，所有[遥测](../../glossary.md#telemetry)遵循 [SEC-01](../03-quality/security-standards.md)。保持[指标维度及其取值集合有限](../../glossary.md#metric-cardinality)，不将逐请求、链路、作业或业务资源标识、原始 URL 或来自载荷的文本作为指标标签。
+
+  对影响服务可用性或排障的业务与后台流程，在关键边界记录可关联且能区分业务结果及最终结果的遥测。优先复用框架已有的请求与依赖[插桩](../../glossary.md#instrumentation)，补充其未覆盖的业务结果、重试、队列等待测量和最终失败，不重复采集同一信号。通过受支持的[链路上下文传播或关联链接](../../glossary.md#distributed-tracing)，保持异步工作之间可关联。明确各信号的采集责任方，以及测量的是单次尝试还是整个逻辑操作。
+
+  使用有代表性的合成流程，通过实际采集、导出及查询链路验证所需日志、[调用链](../../glossary.md#distributed-tracing)和指标，适用时覆盖恢复与最终失败场景。检查关联、结果分类、测量语义及脱敏，包括 SEC-01 要求的上游组件。验证证据按 [TST-06](../03-quality/testing-standards.md) 保存。参见[队列流程示例](../reference-patterns.md#correlated-process-telemetry)。
+
 - **COD-05 MUST（必须）** 为 [I/O](../../glossary.md#io) 设置超时与取消，限制并发。仅对可安全重复的暂态失败重试，限制次数并使用[退避与随机抖动](../../glossary.md#backoff-and-jitter)。通过事务、锁或条件更新保护共享状态；有风险时验证重放与竞态。
 - **COD-06 SHOULD（推荐）** 注释解释原因、不变量及外部限制；[公共契约](../../glossary.md#contract)应说明错误行为和资源归属。延期工作用 [TODO](../../glossary.md#todo) 标记，例如 `TODO(#123): 原因` 或等效任务链接追踪，清理失效注释。
 - **COD-07 MUST（必须）** 说明新增依赖的理由，审查许可证、维护状态、漏洞和传递依赖影响。固定工具链；可部署项目用入库[锁文件](../../glossary.md#dependency-lock)或等效机制锁定解析结果。同步更新清单与[锁文件](../../glossary.md#dependency-lock)，依赖升级应可独立审查。
