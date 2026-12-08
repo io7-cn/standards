@@ -9,6 +9,8 @@
 
   在显式建模[聚合](../../glossary.md#aggregate)的业务能力内部，以各[聚合根](../../glossary.md#aggregate)作为目录边界，将其拥有的[实体](../../glossary.md#aggregate)、[值对象](../../glossary.md#value-object)及专属领域规则放在一起。显式以单个聚合根命名的目录使用单数，如 `Ordering/Order/`；业务能力目录按其含义命名。跨聚合的领域概念仅在具有明确共享职责时单独组织。没有聚合模型的代码无需为此引入聚合。
 
+  Contract 项目中的 `Models/` 与 `Requests/` 可在分组有助于查找时，各自按稳定业务边界设置子目录。同级目录沿用一致的划分原则，不为分组设置固定的文件数量阈值。
+
 ## 文本与空白
 
 模板先应用通用段，再应用匹配文件类型的配置段。各工具只执行自己支持的配置键。后缀为 `.g.cs` 的文件用 `generated_code = true` 标记为生成代码，由生成工具维护。涉及行为或数据变化的生成结果仍须审查。
@@ -35,8 +37,8 @@
 | 仓库 | 新仓库与独立文档文件名使用[全小写连字符命名](../../glossary.md#naming-case)。工具按约定识别的文件保留标准名称。 | `order-service`、`docs/order-lifecycle.md`、`README.md` |
 | 源码与测试 | 新仓库使用 `src/` 与 `tests/`。功能代码放在所属功能下，具有明确共用职责后再提取。 | `src/Orders.Domain/Orders/`、`tests/Orders.Domain.Tests/Orders/` |
 | C# | 文件名与主类型同名，默认一个文件一个顶级类型。拆分 partial 类型时加表示用途的后缀。 | `OrderService.cs`、`OrderEditor.Validation.cs`、`OrderClient.g.cs` |
-| C# 分层 | 分层服务的 Domain、Application、Contract、Infrastructure 和 Host 放在所属项目或等效目录。使用项目命名空间及有实际意义的子命名空间。移动文件时保留已发布的契约命名空间。 | `Orders.Application/Orders/`、`Orders.Contract/Requests/`；显式建模的[聚合](../../glossary.md#aggregate)可将 `Order.cs` 及其拥有的 `OrderLine.cs` 同放在 `Orders.Domain/Ordering/Order/`。 |
-| C# 契约 | 操作的请求与直接响应同放在 `Requests/<Operation>Request.cs`。共用模型与枚举放在 `Models/`，服务接口放在契约项目根目录。 | `Requests/CreateOrderRequest.cs` 包含 `CreateOrderRequest` 与 `CreateOrderResponse`；`Models/OrderSummary.cs` 包含可复用的 `OrderSummary`。 |
+| C# 分层 | 分层服务的 Domain、Application、Contract、Infrastructure 和 Host 放在所属项目或等效目录。使用项目命名空间及有实际意义的子命名空间。移动文件时保留已发布的契约命名空间和序列化格式。 | `Orders.Application/Orders/`、`Orders.Contract/Requests/`；显式建模的[聚合](../../glossary.md#aggregate)可将 `Order.cs` 及其拥有的 `OrderLine.cs` 同放在 `Orders.Domain/Ordering/Order/`。 |
+| C# 契约 | 操作的请求与直接响应同放在 `Requests/` 下的 `<Operation>Request.cs`。共用模型与枚举放在 `Models/`，服务接口放在契约项目根目录。可选子目录遵循 STY-02。 | `Requests/Ordering/CreateOrderRequest.cs` 包含 `CreateOrderRequest` 与 `CreateOrderResponse`；`Models/Ordering/OrderSummary.cs` 包含可复用的 `OrderSummary`。 |
 | [Blazor](../../glossary.md#blazor) | Razor 标记、可选后台代码和隔离样式就近放置。公开静态资源放入 `wwwroot/`。 | `OrderSummary.razor`、`OrderSummary.razor.cs`、`OrderSummary.razor.css` |
 | [Vue](../../glossary.md#vue) 与 [TypeScript](../../glossary.md#ts) | 组件文件用大驼峰。其他模块及功能目录用全小写连字符命名。仅在明确的功能或包入口使用 `index.ts`。 | `src/features/orders/OrderSummary.vue`、`order-client.ts` |
 | 测试 | 在独立测试项目中，单个功能的测试沿用被测源码在源项目内的相对目录结构。用名称或目录区分单元、集成与端到端测试。 | `src/Orders/Payments/OrderService.cs` → `tests/Orders.Tests/Payments/OrderServiceTests.cs` |
@@ -127,6 +129,8 @@
 - **STY-05 MUST（必须）** 成员按常量与字段、构造器、属性与事件、公开操作、私有辅助方法排列。相关重载就近放置，框架生命周期方法遵循既定顺序。用提前返回处理前置条件，在合适边界处理预期失败。传播取消，等待异步操作，并用 `using` 或 `await using` 释放所拥有的资源。方法签名不足以说明时，记录公开行为、异常及兼容承诺。通过编译器诊断、分析器及审查核对。
 - **STY-06 MUST（必须）** 将契约源码视为对外接口。新 C# [RPC](../../glossary.md#rpc) 契约模型使用属性体记录，由对象初始化器赋值。手写契约类型按业务概念、用途或操作语义命名。操作入参与直接响应采用配对的 `<Operation>Request` 与 `<Operation>Response` 名称，复用模型使用可读的名词。新的手写契约类型不得仅为说明传输实现而添加 [Dto/DTO](../../glossary.md#dto) 后缀。写入操作只返回调用方需要的最少数据，例如新建资源的 [ID](../../glossary.md#id)。显式做跨层映射，保留消费方使用的名称和编码。遵循[契约兼容规范](api-data-standards.md)，包括改名影响已发布类型或由协议、生成器规定的名称时。
 
+- **STY-12 SHOULD（推荐）** 对在传输期间设计为保持不可变的手写 C# 请求、响应及其他传输数据，优先使用 [record](../../glossary.md#csharp-record)。沿用 STY-06 的 [RPC](../../glossary.md#rpc) 契约构造规则，以及项目的仅初始化赋值与框架绑定约定。record 本身不保证成员及其引用对象的深度不可变。调用具有多个参数的 record 构造函数时，优先使用[具名参数](../../glossary.md#named-argument)明确语义，尤其是同型、布尔和可空参数。例如，`new DeliveryWindow(start: start, end: end)` 明确各边界的含义。本建议用于新增或本次修改的手写代码；生成代码由生成器维护，无关批量格式调整单独处理。此类选择由审查核对，共享 EditorConfig 没有对应的专用规则。
+
 ## TypeScript 与 Vue 组织
 
 - **STY-07 MUST（必须）** 类型、类和组件用大驼峰。函数、值及参数用小驼峰。表示固定配置或协议值的模块级常量使用全大写下划线命名。[Vue 组合式函数](../../glossary.md#vue-composable)使用 `use` 加描述性名称，例如 `use-order-summary.ts` 中的 `useOrderSummary`。保留外部定义的对象键。适用时用 `@typescript-eslint/naming-convention` 检查标识符，文件名、组合式函数的用途及功能边界由审查核对。
@@ -160,4 +164,4 @@
 
 执行项目检查并随变更记录证据。C# 完成还原后，对选定解决方案或项目运行 `dotnet format --verify-no-changes --no-restore`。用已配置的 .NET 工具检查格式和代码写法。格式检查使用与贡献者一致的配置。用单元或集成测试验证受影响行为，并在实际使用场景验证可见的界面变更。验证顺序见[代码开发规范](coding-standards.md)。
 
-[EditorConfig 规范](https://spec.editorconfig.org/) · [C# 格式选项](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/csharp-formatting-options) · [.NET 命名规则](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/naming-rules) · [Prettier 选项](https://prettier.io/docs/options)
+[EditorConfig 规范](https://spec.editorconfig.org/) · [C# 格式选项](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/csharp-formatting-options) · [.NET 命名规则](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/naming-rules) · [C# record](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/records) · [C# 具名参数](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments) · [Prettier 选项](https://prettier.io/docs/options)

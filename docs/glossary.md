@@ -539,9 +539,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **Operation result / expected business failure · 操作结果／预期业务失败**
 
-**EN:** An explicit success or failure outcome with the data needed by its caller. An expected business failure is a known rejection the caller can handle, such as a missing resource or a disallowed state change. It is distinct from an unexpected technical fault or cancellation. A result need not be a particular generic wrapper type.
+**EN:** An explicit success or failure outcome with the data needed by its caller. An expected business failure is a known rejection the caller can handle, such as a missing resource or a disallowed state change. A typed failure branch gives a particular rejection its own type and relevant data; common fields alone do not imply shared domain meaning. Business failures are distinct from technical faults or cancellation. A result need not be a particular generic wrapper type.
 
-**中：** 显式表示成功或失败并携带调用者所需数据的操作结局。预期业务失败是调用者可处理的已知拒绝，例如资源不存在或状态不允许变更；它不同于意外技术故障或取消。结果不限定为某一种泛型包装类型。
+**中：** 显式表示成功或失败并携带调用者所需数据的操作结局。预期业务失败是调用者可处理的已知拒绝，例如资源不存在或状态不允许变更。强类型失败分支为具体拒绝定义自身类型及相关数据；仅有相同字段不代表共享领域含义。业务失败不同于技术故障或取消。结果不限定为某一种泛型包装类型。
 
 ### Try pattern
 
@@ -701,6 +701,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Build provenance](#provenance) | 构建来源证明 |
 | [TLS — Transport Layer Security](#tls) | 传输层安全协议 |
 | [Authentication / authorization](#authentication-and-authorization) | 认证／授权 |
+| [CSRF — Cross-Site Request Forgery / antiforgery token](#csrf) | 跨站请求伪造／防伪令牌 |
 | [OIDC — OpenID Connect](#oidc) | OpenID Connect 身份认证协议 |
 | [Tenant isolation](#tenant-isolation) | 租户隔离 |
 
@@ -911,6 +912,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** Authentication establishes who the caller is. Authorization decides what that caller can do or access.
 
 **中：** 认证确定调用者是谁；授权决定调用者能操作或访问什么。
+
+### CSRF
+
+**CSRF — Cross-Site Request Forgery / antiforgery token · 跨站请求伪造／防伪令牌**
+
+**EN:** An attack that causes a browser to send an unintended request using credentials the browser supplies automatically. An antiforgery token participates in request validation to help prevent this attack; it is not a business identifier or an authentication credential. See the [ASP.NET Core explanation](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery).
+
+**中：** 利用浏览器自动携带的凭据，使其发出非用户本意请求的攻击。防伪令牌参与请求校验，帮助防范此类攻击；它不是业务标识或身份认证凭据。参见 [ASP.NET Core 说明](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery)。
 
 ### OIDC
 
@@ -1448,6 +1457,8 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | English term / abbreviation | 中文规范用语 |
 | --- | --- |
 | [EditorConfig](#editorconfig) | 编辑器配置规范 |
+| [C# record](#csharp-record) | C# 记录类型 |
+| [Named argument](#named-argument) | 具名参数 |
 | [Prettier](#prettier) | Prettier 格式化工具 |
 | [Stylelint](#stylelint) | Stylelint 样式检查工具 |
 | [JSX](#jsx) | JavaScript 语法扩展 |
@@ -1463,6 +1474,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A file-based convention for sharing text and formatting settings across editors. Language tools may recognize additional keys, so run the repository's checks to enforce its rules.
 
 **中：** 通过配置文件跨编辑器共享文本与格式规则的规范。语言工具还可能识别扩展键，仓库应运行实际检查来执行规则。
+
+### CSharp record
+
+**C# record · C# 记录类型**
+
+**EN:** A C# data type with compiler-provided value equality and copying support. It can have writable members; even an init-only reference can point to mutable data. The declaration alone does not make an object graph deeply immutable. See [C# records](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/records).
+
+**中：** 由 C# 编译器提供值相等比较和复制支持的数据类型。它可以含可写成员；即使引用仅可在初始化时赋值，所引用的数据仍可能可变。单靠类型声明不保证整个对象图的深度不可变。参见 [C# record](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/records)。
+
+### Named argument
+
+**Named argument · 具名参数**
+
+**EN:** A call-site argument written with its formal parameter's name, such as `start: windowStart`, so its purpose is visible without relying only on position. This applies to constructor calls as well as other supported calls. See [C# named arguments](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments).
+
+**中：** 调用时标明形参名称的实参，例如 `start: windowStart`，让含义不只依赖参数位置。它适用于构造函数及语言支持的其他调用。参见 [C# 具名参数](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments)。
 
 ### Prettier
 

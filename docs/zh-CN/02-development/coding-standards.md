@@ -12,9 +12,13 @@
 
   对具有自身业务规则、比较语义或业务标识含义的值，显式建模为[值对象](../../glossary.md#value-object)。框架提供成熟能力时复用；[NOF](../../glossary.md#nof) 项目使用固定版本的值对象机制，例如 `IValueObject<T>` 及其生成器。不得仅为引入类型而包装每个原始值。
 
+  [聚合](../../glossary.md#aggregate)在自身状态及方法签名中直接使用有领域语义的[值对象](../../glossary.md#value-object)类型。原始表示在持久化、传输及框架适配边界通过显式转换处理。验证受影响的映射，并遵循项目的[迁移](../../glossary.md#migration)与[兼容](api-data-standards.md)流程。
+
 - **COD-03 MUST（必须）** 显式建模缺失值，校验外部输入，将已知业务失败表示为显式[结果](../../glossary.md#operation-result)。技术异常、编程错误与取消按基础设施策略处理，不转成业务失败分支。保留有用的错误上下文，在传输边界映射错误。只为恢复、转换或补充上下文捕获异常；传播取消，避免静默回退。
 
   创建、查找、变更等具有预期失败路径的操作，可通过 [Try 形式的 API](../../glossary.md#try-pattern) 表达结果。C# 的 `TryXxx` 方法可使用 `bool`/`out` 或具名结果；按语义和调用方可读性选择，不硬套固定的参数数量规则。
+
+  对于预期领域失败，各操作或策略优先采用有明确含义的[强类型失败分支](../../glossary.md#operation-result)，适用时使用[联合类型](../../glossary.md#union-type)。Domain 自行定义这些类型，与应用失败声明和传输错误结构分离。不得用跨领域的通用异常或仅靠 code/message 区分的万能拒绝类型替代它们。共享失败类型须具有共享语义，不能仅因载荷形状相同或性能收益而共享。应用失败声明与统一传输错误格式继续承担各自既有职责。
 
   对互斥且数据形态不同的有限分支，优先使用项目固定版本的语言或框架支持的[联合类型](../../glossary.md#union-type)，避免组合标志位和无关的可空字段。对外可见的分支及其[判别值](../../glossary.md#union-type)遵循[契约兼容规范](api-data-standards.md)。
 
@@ -41,7 +45,7 @@
 - **COD-09 MUST（必须）** 遵守仓库的 `.editorconfig`，新项目启用[可空引用类型](../../glossary.md#nullable-reference-types)。类型和公开成员用 [PascalCase](../../glossary.md#naming-case)，局部变量和参数用 [camelCase](../../glossary.md#naming-case)。参考格式使用四空格缩进和带花括号的控制块，适用时使用文件范围命名空间。接口允许时，异步方法使用 `Async` 后缀。对可取消的 [I/O](../../glossary.md#io) 传递 `CancellationToken`，并等待异步操作完成。
 - **COD-10 MUST（必须）** 保持依赖边界。采用[分层架构](../../glossary.md#layered-architecture)时，Domain 管理业务规则，Application 编排用例。Domain 独立于传输和持久化，传输模型与领域实体分离。由 Host 或 Infrastructure 承担相应的运行时注册与持久化装配。[UI](../../glossary.md#ui) 通过契约或批准的客户端调用。[NOF](../../glossary.md#nof) 项目复用框架注册的操作、调用管道及请求上下文。[EF Core](../../glossary.md#ef-core) 变更按项目的[迁移](../../glossary.md#migration)流程执行，并在服务实际使用的数据库引擎上验证行为。
 
-  框架已提供应用操作注册、调用管道和结果建模能力时，默认将可独立调用的业务[用例](../../glossary.md#use-case-handler)实现为该框架的应用操作。[NOF](../../glossary.md#nof) 项目将其实现为已注册 `ApplicationService` 容器中的操作。传输端点负责协议细节、输入绑定和响应映射；只有本身属于协议或宿主职责的操作，才可由适配层直接处理。
+  框架已提供应用操作注册、调用管道和结果建模能力时，默认将可独立调用的业务[用例](../../glossary.md#use-case-handler)实现为该框架的应用操作。[NOF](../../glossary.md#nof) 项目将其实现为已注册 `ApplicationService` 容器中的操作。传输端点负责协议细节、输入绑定和响应映射；只有本身属于协议或宿主职责的操作，才可由适配层直接处理。仅为协议安全或传输机制服务的数据，例如[防伪令牌](../../glossary.md#csrf)响应，归传输适配层，不进入共享业务 Contract 模型。调整既有归属时遵循[契约兼容规范](api-data-standards.md)。
 
   Application 按操作注册处理器时，由该操作的处理器或用例实现持有专属的[编排](../../glossary.md#use-case-handler)，包括[授权](../../glossary.md#authentication-and-authorization)协调、[事务](../../glossary.md#transaction)边界及领域调用顺序。职责、策略或不变量确实跨用例共用时，将共享实现提取到其所属层。不得仅为让各处理器转发调用而引入与处理器操作一一对应的应用服务。保留必要的框架适配及明确的外部依赖边界。
 
