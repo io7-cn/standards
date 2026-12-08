@@ -1128,9 +1128,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **SQL — Structured Query Language · 结构化查询语言**
 
-**EN:** A language for defining, querying and modifying data in relational database systems.
+**EN:** A language for defining, querying and modifying data in relational database systems. Parameterized SQL binds data values separately from the command text. Table/column names and other structural choices use fixed, trusted mappings rather than value parameters or raw input. See the [query-safety guidance](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).
 
-**中：** 用于在关系型数据库中定义结构、查询和修改数据的语言。
+**中：** 用于在关系型数据库中定义结构、查询和修改数据的语言。参数化 SQL 将数据值与命令文本分开绑定。表名、列名及其他结构性选择使用固定且可信的映射，不作为值参数，也不直接采用原始输入。参见[查询安全指引](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)。
 
 ### EF Core
 
@@ -1168,9 +1168,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **Database transaction · 数据库事务**
 
-**EN:** A group of operations whose changes commit together or are rolled back together. Isolation governs how concurrent transactions interact.
+**EN:** A group of operations whose changes commit together or are rolled back together. Isolation governs how concurrent transactions interact. Database locks coordinate concurrent access to resources; their scope and lifetime depend on the database engine and transaction mode.
 
-**中：** 一组一起提交或回滚的操作；隔离规则决定并发事务之间如何相互影响。
+**中：** 一组一起提交或回滚的操作；隔离规则决定并发事务之间如何相互影响。数据库锁协调对资源的并发访问，其作用域及生命周期取决于数据库引擎与事务模式。
 
 ### Unit of work
 

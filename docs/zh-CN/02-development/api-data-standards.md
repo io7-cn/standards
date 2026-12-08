@@ -49,6 +49,8 @@
 
   默认持久化映射无法表达领域类型时，在持久化层提供显式[映射或转换](../../glossary.md#persistence-mapping)，例如类型与提供方支持时采用 [EF Core 值转换器](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions)。明确存储表示、约束及查询需求，据此选择单列、多列或其他受支持的表示。针对受支持的领域状态与兼容要求，验证旧数据、迁移及[往返转换](../../glossary.md#persistence-mapping)。
 
+  需要数据库能力的持久化操作可使用手写、[参数化的 SQL](../../glossary.md#sql)，并封装在对应仓储或其他持久化实现中。用例与后台作业通过这些方法表达数据操作，语句及数据库专有的[锁定](../../glossary.md#transaction)细节留在该边界内。查询安全遵循 [SEC-02](../03-quality/security-standards.md)，事务所有权及持久化作用域遵循 [COD-10](coding-standards.md)。属于迁移的架构 SQL 由该迁移按 DAT-02–03 管理。按 [TST-02](../03-quality/testing-standards.md) 在实际数据库上验证受影响的 SQL 与锁定行为。
+
 项目工具支持时，使用配置好的启动项目和上下文执行 `dotnet ef migrations has-pending-model-changes`，检查模型是否仍有变更需要生成迁移。按[首次部署基线条件](#first-deployment-baseline)判断，DAT-02 要求升级验证时，另行执行升级测试，确认迁移保护了既有数据。参见 [EF Core 迁移工具](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing)。
 
 <a id="first-deployment-baseline"></a>
