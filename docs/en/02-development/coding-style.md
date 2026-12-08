@@ -13,6 +13,8 @@ This is the shared style for C#, [TypeScript](../../glossary.md#ts) and [CSS](..
 
   In Contract projects, `Models/` and `Requests/` may each have subdirectories by stable business boundary when grouping improves navigation. Apply the same organizing principle to sibling directories; do not impose a fixed file-count threshold for grouping.
 
+  For [EF Core](../../glossary.md#ef-core) models of manageable size, prefer organizing [Fluent API](../../glossary.md#fluent-api) mappings by entity directly in `DbContext.OnModelCreating`. Avoid extension methods that only wrap those mappings and local variables that add neither reuse nor clarity. You may extract `IEntityTypeConfiguration<T>` or equivalent configuration when model complexity gives it a distinct responsibility. Existing coherent separate configurations remain valid; this is not a requirement for unrelated bulk restructuring. Review checks this organization; the shared EditorConfig has no dedicated rule for it.
+
 ## Text and whitespace
 
 The template applies the general section first and then the matching file-type sections. Each tool enforces the keys it implements. Files ending in `.g.cs` use `generated_code = true` and are maintained by the generator. Review generated changes that affect behavior or data.

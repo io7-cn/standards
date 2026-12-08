@@ -13,6 +13,8 @@
 
   Contract 项目中的 `Models/` 与 `Requests/` 可在分组有助于查找时，各自按稳定业务边界设置子目录。同级目录沿用一致的划分原则，不为分组设置固定的文件数量阈值。
 
+  对规模适中的 [EF Core](../../glossary.md#ef-core) 模型，优先直接在 `DbContext.OnModelCreating` 中按实体分区组织 [Fluent API](../../glossary.md#fluent-api) 映射。避免仅包装这些映射的扩展方法，以及既无复用也不改善可读性的局部变量。模型复杂度使配置形成独立职责时，可提取 `IEntityTypeConfiguration<T>` 或等效配置。已有清晰一致的独立配置仍然有效，不要求无关的批量重组。通过审查检查此组织方式；共享 EditorConfig 没有对应的专门规则。
+
 ## 文本与空白
 
 模板先应用通用段，再应用匹配文件类型的配置段。各工具只执行自己支持的配置键。后缀为 `.g.cs` 的文件用 `generated_code = true` 标记为生成代码，由生成工具维护。涉及行为或数据变化的生成结果仍须审查。

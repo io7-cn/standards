@@ -23,6 +23,8 @@
 - **API-04 MUST（必须）** 重复副作用有风险的可重试写入须去重。定义[幂等键](../../glossary.md#idempotency)的范围、有效期、请求不匹配时的行为及重放结果，原子处理并发重复请求。客户端只在总时间预算内重试符合条件的操作，并遵循重试提示。
 - **DAT-01 MUST（必须）** 使用一致的 [Schema](../../glossary.md#schema) 命名（新 [SQL](../../glossary.md#sql) [Schema](../../glossary.md#schema) 默认 [snake_case](../../glossary.md#naming-case)）、[稳定主键](../../glossary.md#primary-key)及显式空值、约束和[事务边界](../../glossary.md#transaction)。按真实查询设计索引并评估写入开销。持久化时间点使用 [UTC](../../glossary.md#utc)；按需保留业务时区并记录公开时间和 [ID](../../glossary.md#id) 编码。
 
+  项目可通过明确记录的命名约定，采用 [EF Core](../../glossary.md#ef-core) 及其提供程序默认的列、键和索引名称，无需在每处映射中重复声明这些默认值。未选择此类约定时，保留共享 snake_case 默认。仅在约定明确要求表名随实体类型名联动时，才优先使用 [nameof 表达式](../../glossary.md#nameof)，例如 `ToTable(nameof(Order))`，替代重复字符串字面量。须明确记录此类型联动策略，因为 EF Core 的默认表名约定还会考虑 `DbSet` 属性。类型重命名此时可能改变目标数据库名称：按 DAT-02–03 审查实际迁移和手写 SQL，并按 API-03 保留受到既有兼容承诺约束的名称。`nameof` 不会更新已部署数据库或 SQL 文本。
+
   记录各主键的[生成来源](../../glossary.md#id-generation)与唯一性范围。不得让应用生成器与独立的数据库 [identity 或序列](../../glossary.md#id-generation)竞争生成同一个主键。数据库侧生成仍是项目可选的有效策略。验证多实例并发及重启时的唯一性，并配置生成方案所需的协调机制；确保新值不与既有 ID 冲突。变更策略时按 DAT-02–03 和 API-03，通过迁移与兼容流程保留既有 ID、[外键引用](../../glossary.md#primary-key)及公开编码。
 - **DAT-02 MUST（必须）** 将迁移入库审查，并验证空库安装。除满足[首次部署基线条件](#first-deployment-baseline)外，还须验证有代表性的旧库升级场景。检查模型／[Schema](../../glossary.md#schema) 漂移。[EF Core](../../glossary.md#ef-core) 使用批准工具和项目启动路径；审查生成 [SQL](../../glossary.md#sql) 及为保护数据而手工调整的部分。增加必填字段、唯一索引或[外键](../../glossary.md#primary-key)前检查历史行。
 

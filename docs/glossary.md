@@ -975,6 +975,8 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Idempotency / idempotency key](#idempotency) | 幂等／幂等键 |
 | [SQL — Structured Query Language](#sql) | 结构化查询语言 |
 | [EF Core — Entity Framework Core](#ef-core) | Entity Framework Core 数据访问框架 |
+| [Fluent API](#fluent-api) | 链式配置接口 |
+| [nameof expression](#nameof) | 名称表达式 |
 | [Primary key](#primary-key) | 主键 |
 | [Database transaction](#transaction) | 数据库事务 |
 | [Unit of work](#unit-of-work) | 工作单元 |
@@ -1119,6 +1121,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A .NET object-relational mapper that maps application models to data stores and provides schema migration tooling.
 
 **中：** .NET 对象关系映射框架，将应用模型映射到数据存储，并提供 Schema 迁移工具。
+
+### Fluent API
+
+**Fluent API · 链式配置接口**
+
+**EN:** An interface whose method calls can be chained to express configuration. In EF Core, `ModelBuilder` configures mappings in `DbContext.OnModelCreating`; separate `IEntityTypeConfiguration<T>` implementations can hold cohesive entity configuration. See [EF Core model configuration](https://learn.microsoft.com/en-us/ef/core/modeling/).
+
+**中：** 通过连续调用方法表达配置的接口。在 EF Core 中，`ModelBuilder` 可在 `DbContext.OnModelCreating` 内配置映射；独立的 `IEntityTypeConfiguration<T>` 实现可承载职责完整的实体配置。参见 [EF Core 模型配置](https://learn.microsoft.com/en-us/ef/core/modeling/)。
+
+### Nameof
+
+**nameof expression · 名称表达式**
+
+**EN:** A C# expression that produces a symbol's unqualified name as a compile-time string constant, such as `nameof(Order)`. It binds the string to the referenced symbol; it does not migrate stored data or rewrite handwritten SQL. See the [C# nameof reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/nameof).
+
+**中：** 在编译时生成符号非限定名称字符串常量的 C# 表达式，例如 `nameof(Order)`。它让字符串与所引用的符号关联，不会迁移存储数据或改写手写 SQL。参见 [C# nameof 参考](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/nameof)。
 
 ### Primary key
 
