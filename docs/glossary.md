@@ -430,6 +430,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [TS — TypeScript](#ts) | TypeScript |
 | [I/O — Input/Output](#io) | 输入／输出 |
 | [Operation result / expected business failure](#operation-result) | 操作结果／预期业务失败 |
+| [Runtime exception / custom exception](#runtime-exception) | 运行时异常／自定义异常 |
 | [Try pattern](#try-pattern) | Try 形式 |
 | [Union type / discriminator](#union-type) | 联合类型／判别值 |
 | [TODO — To Do](#todo) | 待办注释 |
@@ -542,6 +543,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** An explicit success or failure outcome with the data needed by its caller. An expected business failure is a known rejection the caller can handle, such as a missing resource or a disallowed state change. A typed failure branch gives a particular rejection its own type and relevant data; common fields alone do not imply shared domain meaning. Business failures are distinct from technical faults or cancellation. A result need not be a particular generic wrapper type.
 
 **中：** 显式表示成功或失败并携带调用者所需数据的操作结局。预期业务失败是调用者可处理的已知拒绝，例如资源不存在或状态不允许变更。强类型失败分支为具体拒绝定义自身类型及相关数据；仅有相同字段不代表共享领域含义。业务失败不同于技术故障或取消。结果不限定为某一种泛型包装类型。
+
+### Runtime exception
+
+**Runtime exception / custom exception · 运行时异常／自定义异常**
+
+**EN:** A typed runtime condition propagated through the language's exception-handling mechanism. Platform and standard-library types express established meanings; a custom type adds a distinction that callers need when existing types are insufficient. Internal exception types and diagnostic messages are separate from stable public error codes. This use of exception differs from a [policy waiver](#exception).
+
+**中：** 通过语言异常处理机制传播的带类型运行时状况。平台和标准库类型表达既有语义；已有类型不足时，自定义类型增加调用方需要区分的含义。内部异常类型及诊断消息与稳定的公开错误码分开。此处的异常不同于政策上的[例外豁免](#exception)。
 
 ### Try pattern
 
