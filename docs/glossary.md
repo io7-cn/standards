@@ -1046,9 +1046,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **RFC — Request for Comments · 互联网技术文档编号体系**
 
-**EN:** RFCs are numbered publications; not every RFC is a standard. RFC 9457 defines a structured HTTP problem-details format for communicating API errors.
+**EN:** RFCs are numbered publications; not every RFC is a standard. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) defines the HTTP Problem Details error format. Its `type` identifies the problem; the default `about:blank` adds no semantics beyond the HTTP status. `title` and `detail` are human-readable text, not identifiers for program decisions.
 
-**中：** RFC 是带编号的出版物，并非每篇都是标准。RFC 9457 定义了表达 API 错误的 HTTP 问题详情结构。
+**中：** RFC 是带编号的出版物，并非每篇都是标准。[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) 定义了 HTTP Problem Details（问题详情）错误结构。其中 `type` 标识问题，默认的 `about:blank` 不增加超出 HTTP 状态的语义；`title` 和 `detail` 是供人阅读的文本，不是决定程序行为的标识。
 
 ### OpenAPI
 

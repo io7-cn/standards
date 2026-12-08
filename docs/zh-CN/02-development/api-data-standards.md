@@ -12,6 +12,8 @@
 
   在各操作的[契约](../../glossary.md#contract)中声明调用者可处理的预期业务失败；[NOF](../../glossary.md#nof) 项目使用 `FailureCase`。Application 将领域[结果](../../glossary.md#operation-result)映射为声明的分支，Domain 保持独立于 Contract。技术异常与取消由基础设施策略处理，不将其凑入业务失败分支。
 
+  框架能按契约将已声明类型的失败映射为标准 [HTTP](../../glossary.md#http) 错误响应时，优先复用该映射，并验证其保留了声明的语义。端点语义和 HTTP 状态已足以确定客户端恢复动作时，避免增加仅重复表达该结果的自定义字段。面向用户的标题和详情作为展示文本，不解析其措辞来决定程序行为。客户端确需区分同一状态下的多种失败时，定义并记录稳定的机器可读标识。采用 [Problem Details](../../glossary.md#rfc) 时，以 `type` 作为问题的主要标识；采用既有错误结构时，复用合适且已有文档说明的错误码。受支持错误响应的变更遵循 API-03。
+
 - **API-03 MUST（必须）** 兼容性增量应保留对现有受支持客户端的支持。删除、改变语义或默认值、新增必填输入、改变不兼容类型均视为[破坏性变更](../../glossary.md#breaking-change)；通过版本或分阶段迁移处理，通知所有者并走[弃用流程](../05-maintenance/maintenance-standards.md)。协调受影响的 [Schema](../../glossary.md#schema)／包、服务、[UI](../../glossary.md#ui)、[CLI](../../glossary.md#cli)、[SDK](../../glossary.md#sdk)、测试和文档；验证各受影响客户端实际使用的契约版本。
 
   是否可直接修订未发布契约而不支持已放弃的内部中间方案，按[首次部署基线条件](#first-deployment-baseline)判断。
