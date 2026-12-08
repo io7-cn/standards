@@ -1003,6 +1003,8 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [ID — Identifier](#id) | 标识符 |
 | [ID generation / identity / sequence](#id-generation) | ID 生成／数据库自增／序列 |
 | [Persistence mapping / round trip](#persistence-mapping) | 持久化映射／往返转换 |
+| [Change-tracking comparer / snapshot](#change-tracking-comparer) | 变更跟踪比较器／快照 |
+| [Derived column / computed column](#derived-column) | 派生列／计算列 |
 | [Reference integrity / orphaned reference](#reference-integrity) | 引用完整性／孤立引用 |
 | [Owned entity / ownership mapping](#owned-entity) | 拥有型实体／拥有型映射 |
 
@@ -1277,6 +1279,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A strategy for assigning identifiers within a declared uniqueness scope. Its generation authority may be the application or the database. An identity column asks the database to generate a value for an inserted row; a sequence supplies values from a database-managed series. Multiple running instances must use the coordination required by the selected strategy, including across restarts and existing data. These are strategy choices, not a universal preference for one storage mechanism.
 
 **中：** 在约定唯一性范围内分配标识符的策略，生成来源可以在应用侧或数据库侧。identity 列由数据库为插入行生成值，序列从数据库维护的序列中提供值。多个运行实例须采用所选策略要求的协调机制，并覆盖重启与既有数据场景。这些是策略选择，不代表普遍偏好某种存储机制。
+
+### Change tracking comparer
+
+**Change-tracking comparer / snapshot · 变更跟踪比较器／快照**
+
+**EN:** Logic a persistence framework uses to compare tracked values, compute matching hashes and capture a baseline snapshot for later change detection. Its equality and snapshot semantics must agree, particularly for mutable values; a custom converter does not always require a custom comparer. See the [EF Core explanation](https://learn.microsoft.com/en-us/ef/core/modeling/value-comparers).
+
+**中：** 持久化框架用于比较被跟踪值、计算一致哈希及捕获基线快照以便后续检测变更的逻辑。相等与快照语义须一致，尤其涉及可变值时；自定义转换器并不总是需要自定义比较器。参见 [EF Core 说明](https://learn.microsoft.com/en-us/ef/core/modeling/value-comparers)。
+
+### Derived column
+
+**Derived column / computed column · 派生列／计算列**
+
+**EN:** A column whose value is derived from other authoritative data. It may be computed by the database or maintained as a stored projection. A computed column is one provider-supported form; storage, refresh and indexing capabilities depend on the database. See [EF Core computed-column examples](https://learn.microsoft.com/en-us/ef/core/modeling/generated-properties#computed-columns).
+
+**中：** 其值由其他权威数据推导而来的列，可由数据库计算，也可作为存储投影维护。计算列是提供程序支持的一种形式；存储、刷新和索引能力取决于数据库。参见 [EF Core 计算列示例](https://learn.microsoft.com/en-us/ef/core/modeling/generated-properties#computed-columns)。
 
 ### Persistence mapping
 

@@ -38,6 +38,10 @@
 
   持久化的[枚举](../../glossary.md#enum)可沿用 [ORM](../../glossary.md#orm) 支持的整数映射。新增、重排或重命名成员时，保持已存数值的语义，避免意外重新编号或复用。表示变更遵循 DAT-02–03 与 API-03，与对外可读编码分别处理。
 
+  属于值或模型契约的稳定长度约束，在负责的[值对象](../../glossary.md#value-object)或共享模型中声明一次。通过项目支持的 [ORM](../../glossary.md#orm) 约定或读取同一元数据的集中适配器投影，避免在各处映射中抄写数值。验证投影后的限制适合存储表示；此投影不替代 [COD-02](coding-standards.md) 的运行时校验。仅与存储有关的限制留在持久化层，并按 COD-10 保持 Domain 独立于 ORM 类型。
+
+  仅在具有明确记录的查询或约束收益时保留[派生列](../../glossary.md#derived-column)。明确权威输入及计算或刷新机制，验证一致性及存储／写入开销。变更已有列时遵循 DAT-02–03 及适用的兼容规则。
+
 - **DAT-02 MUST（必须）** 将迁移入库审查，并验证空库安装。除满足[首次部署基线条件](#first-deployment-baseline)外，还须验证有代表性的旧库升级场景。检查模型／[Schema](../../glossary.md#schema) 漂移。[EF Core](../../glossary.md#ef-core) 使用批准工具和项目启动路径；审查生成 [SQL](../../glossary.md#sql) 及为保护数据而手工调整的部分。增加必填字段、唯一索引或[外键](../../glossary.md#primary-key)前检查历史行。
 
   **条件性示例——服务启动时迁移：** 项目选择在启动时自动应用 [Schema](../../glossary.md#schema) 迁移时，将其接入所选宿主框架已批准的正常启动流程。等待迁移成功完成后，再启动依赖该结构的请求监听器或后台任务。迁移失败时，不启动依赖组件，也不得将服务报告为[就绪](../../glossary.md#health-and-readiness)。验证空库启动及已有库重启，保留数据且不重复应用已完成的迁移；DAT-02 要求时还须验证受支持的升级场景。DAT-03–04 及[部署控制](../04-delivery/cicd-standards.md)仍然适用。其他项目仍可选择独立且经批准的迁移步骤作为交付策略。
@@ -55,6 +59,10 @@
   采用该选项时，Application 校验目标存在性及允许的作用域，在明确的[事务](../../glossary.md#transaction)与并发边界内维护所声明的一致性。覆盖引用的创建、变更、移除，以及目标删除和作用域变更，包括这些操作之间的竞态。明确如何预防[孤立引用](../../glossary.md#reference-integrity)，或如何发现并处理它们。保留所需查询索引、唯一性及业务并发约束。引用策略或映射的变更遵循 DAT-02–03 和 API-03。
 
   默认持久化映射无法表达领域类型时，在持久化层提供显式[映射或转换](../../glossary.md#persistence-mapping)，例如类型与提供方支持时采用 [EF Core 值转换器](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions)。明确存储表示、约束及查询需求，据此选择单列、多列或其他受支持的表示。针对受支持的领域状态与兼容要求，验证旧数据、迁移及[往返转换](../../glossary.md#persistence-mapping)。
+
+  同一映射类型同时需要自定义转换与[变更跟踪比较器](../../glossary.md#change-tracking-comparer)时，将实现放在同一文件或职责完整的模块内，一并审查转换、相等、哈希及快照行为。
+
+  [ORM](../../glossary.md#orm)／提供程序默认行为经验证已满足所需语义时，复用默认行为，省去重复的逐属性配置。保留维护既有结构或已记录的非默认行为所需的显式配置。
 
   需要数据库能力的持久化操作可使用手写、[参数化的 SQL](../../glossary.md#sql)，并封装在对应仓储或其他持久化实现中。用例与后台作业通过这些方法表达数据操作，语句及数据库专有的[锁定](../../glossary.md#transaction)细节留在该边界内。查询安全遵循 [SEC-02](../03-quality/security-standards.md)，事务所有权及持久化作用域遵循 [COD-10](coding-standards.md)。属于迁移的架构 SQL 由该迁移按 DAT-02–03 管理。按 [TST-02](../03-quality/testing-standards.md) 在实际数据库上验证受影响的 SQL 与锁定行为。
 
