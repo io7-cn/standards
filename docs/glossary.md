@@ -435,6 +435,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Structured error identifier](#structured-error-identifier) | 结构化错误标识 |
 | [Try pattern](#try-pattern) | Try 形式 |
 | [Union type / discriminator / exhaustive handling](#union-type) | 联合类型／判别值／穷尽处理 |
+| [Enumeration (enum) / closed type](#enum) | 枚举／封闭类型 |
 | [TODO — To Do](#todo) | 待办注释 |
 | [Dependency lockfile / locked install](#dependency-lock) | 依赖锁文件／锁定安装 |
 | [Correlation ID](#correlation-id) | 关联 ID |
@@ -569,6 +570,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** An API shape that makes expected failure a normal return path instead of an exception, preferred when callers only need to distinguish success from failure. In C#, `TryXxx` may communicate success with `bool` and an `out` value, or return a named result containing the outcome and relevant data. The form should fit the operation and its callers rather than a fixed count of parameters; callers needing distinct meaningful failure cases use a declared typed result and closed case model.
 
 **中：** 将预期失败表达为正常返回路径而非异常的 API 形式，适合优先用于调用方只需区分成功与失败的情况。在 C# 中，`TryXxx` 可用 `bool` 表达成功与否并通过 `out` 返回值，也可返回包含结果及相关数据的具名类型。具体形式应适合操作与调用方，不取决于固定的参数数量；需要区分多个有意义失败的调用方使用已声明的类型化结果及封闭分支模型。
+
+### Enum
+
+**Enumeration (enum) / closed type · 枚举／封闭类型**
+
+**EN:** An enum gives names to a finite set of choices. A closed type defines its permitted alternatives explicitly, which may instead use a union when alternatives carry different data. Some languages allow unnamed underlying enum values, so boundary validation and documented unknown-value handling remain necessary. Stored numbers and public serialized labels are separate representations whose meanings must stay compatible.
+
+**中：** 枚举为有限选项赋予名称。封闭类型显式定义允许的候选分支；分支携带不同数据时也可用联合类型表达。有些语言允许枚举取未命名的底层值，因此仍需边界校验及明确的未知值处理。存储数值与对外序列化名称是不同表示，须保持各自语义兼容。
 
 ### Union type
 
@@ -966,6 +975,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Schema](#schema) | 模式／结构定义 |
 | [REST — Representational State Transfer](#rest) | 表述性状态转移 |
 | [HTTP — Hypertext Transfer Protocol](#http) | 超文本传输协议 |
+| [multipart/form-data](#multipart) | 分部分表单数据 |
 | [Cookie](#cookie) | HTTP 状态数据 |
 | [RFC — Request for Comments](#rfc) | 互联网技术文档编号体系 |
 | [OpenAPI Specification](#openapi) | OpenAPI 接口描述规范 |
@@ -1051,6 +1061,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** Data a server can ask a user agent to retain and send with later matching HTTP requests, using `Set-Cookie` and `Cookie` headers. It can carry a session credential or other state; its protocol representation is separate from the application's identity decisions. See [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265.html).
 
 **中：** 服务器可通过 `Set-Cookie` 让用户代理保存，并通过后续匹配请求的 `Cookie` 标头回传的数据。它可以承载会话凭据或其他状态，其协议表示与应用的身份决策是不同职责。参见 [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265.html)。
+
+### Multipart
+
+**multipart/form-data · 分部分表单数据**
+
+**EN:** A media type that carries named parts within one request, commonly form values and file content. Each part can describe its own content type. The adapter maps those parts to the operation's inputs; sharing one request does not guarantee that all storage changes commit or roll back together. See [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578.html).
+
+**中：** 在同一请求中携带多个有名称部分的媒体类型，常用于表单值及文件内容。各部分可说明自身内容类型。适配器将这些部分映射为操作输入；共用一个请求不保证各项存储变更一起提交或回滚。参见 [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578.html)。
 
 ### HTTP
 

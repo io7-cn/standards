@@ -11,6 +11,8 @@
 
   对外公开的每个应用用例均在其[契约](../../glossary.md#contract)中显式声明操作及可预期[结果](../../glossary.md#operation-result)。即使文件流、[Cookie](../../glossary.md#cookie) 或其他传输形式需要手工[输入绑定](../../glossary.md#model-binding)或响应呈现，该要求仍然适用。传输适配器可读取这些输入、调用已声明的操作并呈现输出。属于该用例的身份、存储逻辑及业务编排通过应用操作及其依赖完成；协议处理按 [COD-10](coding-standards.md) 留在适配器内。使用所选契约技术表达业务输入与结果，共享业务 Contract 模型不包含原始宿主请求／响应类型及纯协议数据。按 [TST-02](../03-quality/testing-standards.md) 验证手工适配的路径，并按 API-03 保持受支持契约的兼容性。
 
+  文件仅随资源创建或更新提交时，可通过同一个 [multipart/form-data](../../glossary.md#multipart) 请求提交结构化资料与文件部分，由传输适配器绑定到已声明的操作。明确各部分名称、编码及文件替换／省略的含义。单个请求本身不保证数据库与外部文件存储更新的原子性：按 API-04 明确部分失败时的清理和重试行为。单独读取文件及具有独立生命周期的文件，仍按实际使用方式设计接口，并保留 [SEC-02](../03-quality/security-standards.md) 的校验与授权要求。
+
 - **API-02 MUST（必须）** 记录校验、[鉴权](../../glossary.md#authentication-and-authorization)、[限流](../../glossary.md#rate-limit)、超时和稳定的机器可读错误。[REST](../../glossary.md#rest) 使用 [RFC 9457 Problem Details](../../glossary.md#rfc) 或已记录的既有错误结构。请求无效用 400，未[认证](../../glossary.md#authentication-and-authorization)或[认证](../../glossary.md#authentication-and-authorization)无效用 401，无权限用 403，资源不存在或有意隐藏用 404，状态冲突用 409，[限流](../../glossary.md#rate-limit)用 429，服务端故障用 5xx。[gRPC](../../glossary.md#grpc) 使用标准状态码和安全错误详情。不得暴露堆栈、密钥或[跨租户](../../glossary.md#tenant-isolation)数据。
 
   在各操作的[契约](../../glossary.md#contract)中声明调用者可处理的预期业务失败；[NOF](../../glossary.md#nof) 项目使用 `FailureCase`。Application 将领域[结果](../../glossary.md#operation-result)映射为声明的分支，Domain 保持独立于 Contract。技术异常与取消由基础设施策略处理，不将其凑入业务失败分支。
@@ -25,12 +27,17 @@
 
   例如，`NotificationTarget` 可通过稳定的 `kind` 值区分 `{"kind":"email","address":"recipient@example.com"}` 与 `{"kind":"webhook","url":"https://hooks.example.com/events"}`。
 
+  对外以可读形式表达的[枚举](../../glossary.md#enum)，在框架支持时复用其统一字符串序列化能力，并在契约中列明合法传输值。集中定义大小写及未知值处理方式。源码重命名时保持传输值稳定，变更按 API-03 处理；保留既有契约、二进制协议或生成器要求的编码，不将字符串强加给所有传输形式。
+
 - **API-04 MUST（必须）** 重复副作用有风险的可重试写入须去重。定义[幂等键](../../glossary.md#idempotency)的范围、有效期、请求不匹配时的行为及重放结果，原子处理并发重复请求。客户端只在总时间预算内重试符合条件的操作，并遵循重试提示。
 - **DAT-01 MUST（必须）** 使用一致的 [Schema](../../glossary.md#schema) 命名（新 [SQL](../../glossary.md#sql) [Schema](../../glossary.md#schema) 默认 [snake_case](../../glossary.md#naming-case)）、[稳定主键](../../glossary.md#primary-key)及显式空值、约束和[事务边界](../../glossary.md#transaction)。按真实查询设计索引并评估写入开销。持久化时间点使用 [UTC](../../glossary.md#utc)；按需保留业务时区并记录公开时间和 [ID](../../glossary.md#id) 编码。
 
   项目可通过明确记录的命名约定，采用 [EF Core](../../glossary.md#ef-core) 及其提供程序默认的列、键和索引名称，无需在每处映射中重复声明这些默认值。未选择此类约定时，保留共享 snake_case 默认。仅在约定明确要求表名随实体类型名联动时，才优先使用 [nameof 表达式](../../glossary.md#nameof)，例如 `ToTable(nameof(Order))`，替代重复字符串字面量。须明确记录此类型联动策略，因为 EF Core 的默认表名约定还会考虑 `DbSet` 属性。类型重命名此时可能改变目标数据库名称：按 DAT-02–03 审查实际迁移和手写 SQL，并按 API-03 保留受到既有兼容承诺约束的名称。`nameof` 不会更新已部署数据库或 SQL 文本。
 
   记录各主键的[生成来源](../../glossary.md#id-generation)与唯一性范围。不得让应用生成器与独立的数据库 [identity 或序列](../../glossary.md#id-generation)竞争生成同一个主键。数据库侧生成仍是项目可选的有效策略。验证多实例并发及重启时的唯一性，并配置生成方案所需的协调机制；确保新值不与既有 ID 冲突。变更策略时按 DAT-02–03 和 API-03，通过迁移与兼容流程保留既有 ID、[外键引用](../../glossary.md#primary-key)及公开编码。
+
+  持久化的[枚举](../../glossary.md#enum)可沿用 [ORM](../../glossary.md#orm) 支持的整数映射。新增、重排或重命名成员时，保持已存数值的语义，避免意外重新编号或复用。表示变更遵循 DAT-02–03 与 API-03，与对外可读编码分别处理。
+
 - **DAT-02 MUST（必须）** 将迁移入库审查，并验证空库安装。除满足[首次部署基线条件](#first-deployment-baseline)外，还须验证有代表性的旧库升级场景。检查模型／[Schema](../../glossary.md#schema) 漂移。[EF Core](../../glossary.md#ef-core) 使用批准工具和项目启动路径；审查生成 [SQL](../../glossary.md#sql) 及为保护数据而手工调整的部分。增加必填字段、唯一索引或[外键](../../glossary.md#primary-key)前检查历史行。
 
   **条件性示例——服务启动时迁移：** 项目选择在启动时自动应用 [Schema](../../glossary.md#schema) 迁移时，将其接入所选宿主框架已批准的正常启动流程。等待迁移成功完成后，再启动依赖该结构的请求监听器或后台任务。迁移失败时，不启动依赖组件，也不得将服务报告为[就绪](../../glossary.md#health-and-readiness)。验证空库启动及已有库重启，保留数据且不重复应用已完成的迁移；DAT-02 要求时还须验证受支持的升级场景。DAT-03–04 及[部署控制](../04-delivery/cicd-standards.md)仍然适用。其他项目仍可选择独立且经批准的迁移步骤作为交付策略。
