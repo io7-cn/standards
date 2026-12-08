@@ -970,6 +970,8 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [ID — Identifier](#id) | 标识符 |
 | [ID generation / identity / sequence](#id-generation) | ID 生成／数据库自增／序列 |
 | [Persistence mapping / round trip](#persistence-mapping) | 持久化映射／往返转换 |
+| [Reference integrity / orphaned reference](#reference-integrity) | 引用完整性／孤立引用 |
+| [Owned entity / ownership mapping](#owned-entity) | 拥有型实体／拥有型映射 |
 
 ### API
 
@@ -1202,6 +1204,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** The conversion between a domain representation and its stored form. A round trip writes a supported domain value and reads it back with its meaning preserved; upgrade tests also cover previously stored data. The mapping's constraints and supported queries matter as well as serialization. Its physical layout depends on the provider and requirements, rather than a universal single-column rule.
 
 **中：** 领域表示与存储形式之间的转换。往返转换要求写入并读回受支持的领域值后保留其含义，升级测试还需覆盖既有存储数据。除序列化外，映射的约束及可支持的查询同样重要。物理布局由提供方与需求决定，不统一限定为单列。
+
+### Reference integrity
+
+**Reference integrity / orphaned reference · 引用完整性／孤立引用**
+
+**EN:** The requirement that a stored reference points to an existing target allowed by its scope. An orphaned reference has no existing target. The chosen architecture assigns enforcement to database constraints or application rules and defines concurrency guarantees and prevention, detection and resolution responsibilities.
+
+**中：** 存储的引用应指向确实存在且处于允许作用域内的目标。孤立引用指向的目标已不存在。所选架构将维护责任交给数据库约束或应用规则，并明确并发保证，以及预防、发现和处理的职责。
+
+### Owned entity
+
+**Owned entity / ownership mapping · 拥有型实体／拥有型映射**
+
+**EN:** A persistent dependent whose lifecycle belongs to its owner. Framework ownership mappings may maintain the necessary internal relationships. A separate row or local key does not by itself turn an owned part into an independently managed aggregate; independent cross-aggregate links use the project's declared reference policy.
+
+**中：** 生命周期从属于所有者的持久化组成部分。框架的拥有型映射可以维护所需的内部关系。拥有型部分不会仅因有独立行或局部键而成为独立管理的聚合；独立聚合之间的引用采用项目声明的引用策略。
 
 ## 运维与维护 · Operations and maintenance
 
