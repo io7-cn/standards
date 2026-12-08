@@ -14,6 +14,8 @@
 
 - **API-03 MUST（必须）** 兼容性增量应保留对现有受支持客户端的支持。删除、改变语义或默认值、新增必填输入、改变不兼容类型均视为[破坏性变更](../../glossary.md#breaking-change)；通过版本或分阶段迁移处理，通知所有者并走[弃用流程](../05-maintenance/maintenance-standards.md)。协调受影响的 [Schema](../../glossary.md#schema)／包、服务、[UI](../../glossary.md#ui)、[CLI](../../glossary.md#cli)、[SDK](../../glossary.md#sdk)、测试和文档；验证各受影响客户端实际使用的契约版本。
 
+  是否可直接修订未发布契约而不支持已放弃的内部中间方案，按[首次部署基线条件](#first-deployment-baseline)判断。
+
   对外可见的[联合类型](../../glossary.md#union-type)须在契约中定义明确、稳定的[判别值](../../glossary.md#union-type)及各分支的数据结构。不得通过展示文案识别分支。记录受支持客户端如何处理未知分支，分支增删、判别值及载荷变更均按兼容与迁移流程评估。
 
   例如，`NotificationTarget` 可通过稳定的 `kind` 值区分 `{"kind":"email","address":"recipient@example.com"}` 与 `{"kind":"webhook","url":"https://hooks.example.com/events"}`。
@@ -22,8 +24,8 @@
 - **DAT-01 MUST（必须）** 使用一致的 [Schema](../../glossary.md#schema) 命名（新 [SQL](../../glossary.md#sql) [Schema](../../glossary.md#schema) 默认 [snake_case](../../glossary.md#naming-case)）、[稳定主键](../../glossary.md#primary-key)及显式空值、约束和[事务边界](../../glossary.md#transaction)。按真实查询设计索引并评估写入开销。持久化时间点使用 [UTC](../../glossary.md#utc)；按需保留业务时区并记录公开时间和 [ID](../../glossary.md#id) 编码。
 
   记录各主键的[生成来源](../../glossary.md#id-generation)与唯一性范围。不得让应用生成器与独立的数据库 [identity 或序列](../../glossary.md#id-generation)竞争生成同一个主键。数据库侧生成仍是项目可选的有效策略。验证多实例并发及重启时的唯一性，并配置生成方案所需的协调机制；确保新值不与既有 ID 冲突。变更策略时按 DAT-02–03 和 API-03，通过迁移与兼容流程保留既有 ID、[外键引用](../../glossary.md#primary-key)及公开编码。
-- **DAT-02 MUST（必须）** 将迁移入库审查，在空库及有代表性的旧库升级场景验证，并检查模型／[Schema](../../glossary.md#schema) 漂移。[EF Core](../../glossary.md#ef-core) 使用批准工具和项目启动路径；审查生成 [SQL](../../glossary.md#sql) 及为保护数据而手工调整的部分。增加必填字段、唯一索引或[外键](../../glossary.md#primary-key)前检查历史行。
-- **DAT-03 MUST（必须）** 明确迁移顺序、锁／耗时预算、分批、续跑及安全[回滚](../../glossary.md#rollback)／[向前修复](../../glossary.md#roll-forward)。采用[扩展 →](../../glossary.md#expand-and-contract) 部署兼容读写方 → [回填](../../glossary.md#backfill)与校验 → 旧客户端退出后收紧或清理的顺序。保留身份和数据；首个兼容版本不做破坏性清理。
+- **DAT-02 MUST（必须）** 将迁移入库审查，并验证空库安装。除满足[首次部署基线条件](#first-deployment-baseline)外，还须验证有代表性的旧库升级场景。检查模型／[Schema](../../glossary.md#schema) 漂移。[EF Core](../../glossary.md#ef-core) 使用批准工具和项目启动路径；审查生成 [SQL](../../glossary.md#sql) 及为保护数据而手工调整的部分。增加必填字段、唯一索引或[外键](../../glossary.md#primary-key)前检查历史行。
+- **DAT-03 MUST（必须）** 明确迁移顺序、锁／耗时预算、分批、续跑及安全[回滚](../../glossary.md#rollback)／[向前修复](../../glossary.md#roll-forward)。需要继续支持既有状态时，采用[扩展 →](../../glossary.md#expand-and-contract) 部署兼容读写方 → [回填](../../glossary.md#backfill)与校验 → 旧客户端退出后收紧或清理的顺序。保留身份和数据；首个兼容版本不做破坏性清理。
 - **DAT-04 MUST（必须）** 定义备份保留期、[RPO](../../glossary.md#rpo)（可接受的数据损失）和 [RTO](../../glossary.md#rto)（[恢复时间目标](../../glossary.md#rto)）；保护备份，在隔离环境演练恢复。恢复后检查 [Schema](../../glossary.md#schema)、数据行／不变量完整性和关键操作。不可逆变更前确认近期可用恢复点及决策人。
 
 ## 共享契约与关系型模型
@@ -33,9 +35,21 @@
 
   默认持久化映射无法表达领域类型时，在持久化层提供显式[映射或转换](../../glossary.md#persistence-mapping)，例如类型与提供方支持时采用 [EF Core 值转换器](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions)。明确存储表示、约束及查询需求，据此选择单列、多列或其他受支持的表示。针对受支持的领域状态与兼容要求，验证旧数据、迁移及[往返转换](../../glossary.md#persistence-mapping)。
 
-项目工具支持时，使用配置好的启动项目和上下文执行 `dotnet ef migrations has-pending-model-changes`，检查模型是否仍有变更需要生成迁移。另行执行升级测试，确认迁移保护了既有数据。参见 [EF Core 迁移工具](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing)。
+项目工具支持时，使用配置好的启动项目和上下文执行 `dotnet ef migrations has-pending-model-changes`，检查模型是否仍有变更需要生成迁移。按[首次部署基线条件](#first-deployment-baseline)判断，DAT-02 要求升级验证时，另行执行升级测试，确认迁移保护了既有数据。参见 [EF Core 迁移工具](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing)。
+
+<a id="first-deployment-baseline"></a>
+
+## 首次部署基线
+
+按 API-03 和 DAT-02，仅对从未分发或部署的内部版本，且不存在需要支持的已部署数据、已发布[制品](../../glossary.md#artifact)或已承诺支持的消费方时，才可采用[首次部署基线](../../glossary.md#first-deployment-baseline)。资格取决于实际分发、部署及支持承诺，而非“尚未上线”的标签。核对发布与支持承诺时，还须包含受影响组件的以往版本。
+
+满足这些条件时，可将临时、未发布的迁移整理为当前首次安装基线，并直接修订未发布契约。无需仅为已放弃的中间方案保留迁移或兼容分支。使用整理后的迁移和当前契约验证空环境安装。
+
+存在上述依赖时，继续按 DAT-02–04、API-03 及[发布政策](../04-delivery/release-standards.md)处理迁移、兼容和恢复。基线调整通过正常[变更请求](../../glossary.md#change-request)修改当前文件，不授予改写已发布迁移、Git 历史、已发布[标签](../../glossary.md#tag)或不可变制品的权限。其他审查、验证和发布控制仍然适用。
 
 ## 流程：安全新增必填列
+
+对需要继续支持的既有结构采用以下流程。
 
 1. 先增加可空列或提供安全默认值。部署能容忍过渡 [Schema](../../glossary.md#schema) 的读取方，以及能够写入新字段的写入方。
 2. 按可续跑批次[回填](../../glossary.md#backfill)并保留 [ID](../../glossary.md#id)；核对行数与不变量，测量锁影响，确认没有无效历史行。

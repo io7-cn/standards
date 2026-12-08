@@ -960,6 +960,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Primary key](#primary-key) | 主键 |
 | [Database transaction](#transaction) | 数据库事务 |
 | [Schema or data migration](#migration) | 结构迁移／数据迁移 |
+| [First-deployment baseline](#first-deployment-baseline) | 首次部署基线 |
 | [Backfill](#backfill) | 回填 |
 | [Expand and contract](#expand-and-contract) | 先扩展后收紧 |
 | [UTC — Coordinated Universal Time](#utc) | 协调世界时 |
@@ -1118,6 +1119,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A controlled change to database structures or existing data. Rehearse it with representative data and plan verification and recovery.
 
 **中：** 对数据库结构或现有数据的受控更改。用代表性数据演练，并计划验证及恢复。
+
+### First deployment baseline
+
+**First-deployment baseline · 首次部署基线**
+
+**EN:** The current schema and contract starting point verified by installation into an empty environment before distribution or deployment. The [eligibility conditions](en/02-development/api-data-standards.md#first-deployment-baseline) distinguish unsupported internal intermediate designs from published state; the term does not authorize changing published migrations or history.
+
+**中：** 分发或部署前，通过空环境安装验证的当前结构与契约起点。[适用条件](zh-CN/02-development/api-data-standards.md#first-deployment-baseline)区分无需支持的内部中间方案与已发布状态；该术语不授予修改已发布迁移或历史的权限。
 
 ### Backfill
 
