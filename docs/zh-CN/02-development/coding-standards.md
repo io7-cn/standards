@@ -33,6 +33,8 @@
 - **COD-09 MUST（必须）** 遵守仓库的 `.editorconfig`，新项目启用[可空引用类型](../../glossary.md#nullable-reference-types)。类型和公开成员用 [PascalCase](../../glossary.md#naming-case)，局部变量和参数用 [camelCase](../../glossary.md#naming-case)。参考格式使用四空格缩进和带花括号的控制块，适用时使用文件范围命名空间。接口允许时，异步方法使用 `Async` 后缀。对可取消的 [I/O](../../glossary.md#io) 传递 `CancellationToken`，并等待异步操作完成。
 - **COD-10 MUST（必须）** 保持依赖边界。采用[分层架构](../../glossary.md#layered-architecture)时，Domain 管理业务规则，Application 编排用例。Domain 独立于传输和持久化，传输模型与领域实体分离。由 Host 或 Infrastructure 承担相应的运行时注册与持久化装配。[UI](../../glossary.md#ui) 通过契约或批准的客户端调用。[NOF](../../glossary.md#nof) 项目复用框架注册的处理器、客户端生成及请求上下文。[EF Core](../../glossary.md#ef-core) 变更按项目的[迁移](../../glossary.md#migration)流程执行，并在服务实际使用的数据库引擎上验证行为。
 
+  Application 按操作注册处理器时，由该操作的处理器或用例实现持有专属的[编排](../../glossary.md#use-case-handler)，包括[授权](../../glossary.md#authentication-and-authorization)协调、[事务](../../glossary.md#transaction)边界及领域调用顺序。职责、策略或不变量确实跨用例共用时，将共享实现提取到其所属层。不得仅为让各处理器转发调用而引入与处理器操作一一对应的应用服务。保留必要的框架适配及明确的外部依赖边界。
+
 - **COD-15 MUST（必须）** 明确共享内部协议的维护责任，并将其放在各消费方的实现之外。分离线上传输模型及校验、客户端会话策略、服务端持久化及公开 [SDK](../../glossary.md#sdk) 声明。记录各边界的依赖方，并验证受影响的消费方。
 - **COD-16 MUST（必须）** 实现通用传输、序列化或生命周期能力前，先检查项目固定版本的框架是否已提供同类能力。现有能力能保持[契约](../../glossary.md#contract)时须复用。确需专用适配器时，记录框架与需求的差异，并验证适配器保障的行为，例如响应大小限制、取消或认证重试策略。
 

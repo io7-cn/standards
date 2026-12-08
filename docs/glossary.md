@@ -907,6 +907,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | --- | --- |
 | [API — Application Programming Interface](#api) | 应用程序编程接口 |
 | [Interface contract](#contract) | 接口契约 |
+| [DTO — Data Transfer Object](#dto) | 数据传输对象 |
 | [Schema](#schema) | 模式／结构定义 |
 | [REST — Representational State Transfer](#rest) | 表述性状态转移 |
 | [HTTP — Hypertext Transfer Protocol](#http) | 超文本传输协议 |
@@ -943,6 +944,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** The agreed observable behavior of an interface. A schema describes shape; semantics, errors, timing and compatibility can also be part of the contract.
 
 **中：** 接口可观察行为的约定。Schema 描述结构；语义、错误、时序和兼容性也可属于契约。
+
+### DTO
+
+**DTO — Data Transfer Object · 数据传输对象**
+
+**EN:** A data shape used to carry values across an interface or process boundary. `Dto` and `DTO` are naming suffixes that describe this technical role, not the business meaning of the data. A contract model can serve this role while using a meaningful name such as `OrderSummary`.
+
+**中：** 用于跨接口或进程边界传递数据的结构。`Dto` 和 `DTO` 是说明该技术角色的命名后缀，不表示数据的业务含义。契约模型可采用 `OrderSummary` 等有意义的名称，同时承担数据传输职责。
 
 ### Schema
 
@@ -1259,6 +1268,8 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [CSS — Cascading Style Sheets](#css) | 层叠样式表 |
 | [Design token](#design-token) | 设计变量 |
 | [Layered architecture](#layered-architecture) | 分层架构 |
+| [Aggregate / aggregate root](#aggregate) | 聚合／聚合根 |
+| [Use case handler / orchestration](#use-case-handler) | 用例处理器／用例编排 |
 | [Node.js](#node-js) | Node.js 运行时 |
 | [NOF](#nof) | NOF 应用框架 |
 | [NuGet](#nuget) | NuGet 包管理 |
@@ -1315,6 +1326,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** Organizes code by responsibility. Business rules, use case orchestration, external contracts and runtime wiring have defined boundaries and dependency directions.
 
 **中：** 按职责组织代码，为业务规则、用例编排、对外契约和运行时装配划定边界，并约定依赖方向。
+
+### Aggregate
+
+**Aggregate / aggregate root · 聚合／聚合根**
+
+**EN:** A domain consistency boundary containing related entities and value objects. An entity has its own identity; a value object is defined by its values. The aggregate root is the entity through which changes are coordinated to protect the aggregate's invariants, meaning rules that must remain true. Directory ownership follows the modeled aggregate; sharing a business capability alone does not make types part of one aggregate.
+
+**中：** 包含相关实体和值对象的领域一致性边界。实体具有自身身份，值对象由其取值定义。聚合根是协调聚合变更、维护聚合不变量（必须始终成立的规则）的入口实体。目录归属遵循已建模的聚合；同属一个业务能力不代表相关类型属于同一聚合。
+
+### Use case handler
+
+**Use case handler / orchestration · 用例处理器／用例编排**
+
+**EN:** A use case implements an application operation; a handler is the implementation registered to receive that operation's request. Orchestration coordinates authorization, transaction boundaries and domain calls for that operation. Framework adapters may call a use case implementation without making the adapter the owner of its business rules.
+
+**中：** 用例实现一个应用操作；处理器是注册来接收该操作请求的实现。用例编排负责协调该操作的授权、事务边界及领域调用。框架适配器可以调用用例实现，但适配器不因此成为业务规则的归属层。
 
 ### Node js
 

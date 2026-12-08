@@ -7,6 +7,8 @@
 - **STY-01 MUST（必须）** 接入统一 [EditorConfig](../../glossary.md#editorconfig) 并执行项目配置的检查。前端代码使用统一的 [Prettier](../../glossary.md#prettier) 设置，格式校验范围限定在适用的前端文件。局部覆盖时记录文件范围、替代规则和原因。偏离强制要求须遵循[例外流程](../README.md)。配置与书面规则同步维护。
 - **STY-02 MUST（必须）** 根据项目职责选择源码目录结构。领域层按业务能力组织，宿主层按技术职责组织。其他项目按自身职责选择。同级目录采用一致的划分原则。相关代码需要进一步区分时，增设子目录。保留构建框架要求的路径。分开放置生成代码、构建产物及第三方资源。对入库的生成文件记录再生成方法。测试放在被测代码旁或可对应查找的测试目录。
 
+  在显式建模[聚合](../../glossary.md#aggregate)的业务能力内部，以各[聚合根](../../glossary.md#aggregate)作为目录边界，将其拥有的[实体、值对象](../../glossary.md#aggregate)及专属领域规则放在一起。跨聚合的领域概念仅在具有明确共享职责时单独组织。没有聚合模型的代码无需为此引入聚合。
+
 ## 文本与空白
 
 模板先应用通用段，再应用匹配文件类型的配置段。各工具只执行自己支持的配置键。后缀为 `.g.cs` 的文件用 `generated_code = true` 标记为生成代码，由生成工具维护。涉及行为或数据变化的生成结果仍须审查。
@@ -33,8 +35,8 @@
 | 仓库 | 新仓库与独立文档文件名使用[全小写连字符命名](../../glossary.md#naming-case)。工具按约定识别的文件保留标准名称。 | `order-service`、`docs/order-lifecycle.md`、`README.md` |
 | 源码与测试 | 新仓库使用 `src/` 与 `tests/`。功能代码放在所属功能下，具有明确共用职责后再提取。 | `src/Orders.Domain/Orders/`、`tests/Orders.Domain.Tests/Orders/` |
 | C# | 文件名与主类型同名，默认一个文件一个顶级类型。拆分 partial 类型时加表示用途的后缀。 | `OrderService.cs`、`OrderEditor.Validation.cs`、`OrderClient.g.cs` |
-| C# 分层 | 分层服务的 Domain、Application、Contract、Infrastructure 和 Host 放在所属项目或等效目录。使用项目命名空间及有实际意义的子命名空间。移动文件时保留已发布的契约命名空间。 | `Orders.Application/Orders/`、`Orders.Contract/Requests/` |
-| C# 契约 | 操作的请求与直接响应同放在 `<Operation>Request.cs`。共用模型与枚举放在 `Models/`，服务接口放在契约项目根目录。 | `Requests/CreateOrderRequest.cs` 包含 `CreateOrderRequest` 与 `CreateOrderResponse`。 |
+| C# 分层 | 分层服务的 Domain、Application、Contract、Infrastructure 和 Host 放在所属项目或等效目录。使用项目命名空间及有实际意义的子命名空间。移动文件时保留已发布的契约命名空间。 | `Orders.Application/Orders/`、`Orders.Contract/Requests/`；显式建模的[聚合](../../glossary.md#aggregate)可将 `Order.cs` 及其拥有的 `OrderLine.cs` 同放在 `Orders.Domain/Ordering/Order/`。 |
+| C# 契约 | 操作的请求与直接响应同放在 `Requests/<Operation>Request.cs`。共用模型与枚举放在 `Models/`，服务接口放在契约项目根目录。 | `Requests/CreateOrderRequest.cs` 包含 `CreateOrderRequest` 与 `CreateOrderResponse`；`Models/OrderSummary.cs` 包含可复用的 `OrderSummary`。 |
 | [Blazor](../../glossary.md#blazor) | Razor 标记、可选后台代码和隔离样式就近放置。公开静态资源放入 `wwwroot/`。 | `OrderSummary.razor`、`OrderSummary.razor.cs`、`OrderSummary.razor.css` |
 | [Vue](../../glossary.md#vue) 与 [TypeScript](../../glossary.md#ts) | 组件文件用大驼峰。其他模块及功能目录用全小写连字符命名。仅在明确的功能或包入口使用 `index.ts`。 | `src/features/orders/OrderSummary.vue`、`order-client.ts` |
 | 测试 | 在独立测试项目中，单个功能的测试沿用被测源码在源项目内的相对目录结构。用名称或目录区分单元、集成与端到端测试。 | `src/Orders/Payments/OrderService.cs` → `tests/Orders.Tests/Payments/OrderServiceTests.cs` |
@@ -123,7 +125,7 @@
 | 确需在当前作用域末尾释放资源时，使用 using 声明。 | `csharp_prefer_simple_using_statement = true:warning` |
 
 - **STY-05 MUST（必须）** 成员按常量与字段、构造器、属性与事件、公开操作、私有辅助方法排列。相关重载就近放置，框架生命周期方法遵循既定顺序。用提前返回处理前置条件，在合适边界处理预期失败。传播取消，等待异步操作，并用 `using` 或 `await using` 释放所拥有的资源。方法签名不足以说明时，记录公开行为、异常及兼容承诺。通过编译器诊断、分析器及审查核对。
-- **STY-06 MUST（必须）** 将契约源码视为对外接口。新 C# [RPC](../../glossary.md#rpc) 契约模型使用属性体记录，由对象初始化器赋值。请求和响应沿用同一操作名称。写入操作只返回调用方需要的最少数据，例如新建资源的 [ID](../../glossary.md#id)。显式做跨层映射，保留消费方使用的名称和编码。遵循[契约兼容规范](api-data-standards.md)。
+- **STY-06 MUST（必须）** 将契约源码视为对外接口。新 C# [RPC](../../glossary.md#rpc) 契约模型使用属性体记录，由对象初始化器赋值。手写契约类型按业务概念、用途或操作语义命名。操作入参与直接响应采用配对的 `<Operation>Request` 与 `<Operation>Response` 名称，复用模型使用可读的名词。新的手写契约类型不得仅为说明传输实现而添加 [Dto/DTO](../../glossary.md#dto) 后缀。写入操作只返回调用方需要的最少数据，例如新建资源的 [ID](../../glossary.md#id)。显式做跨层映射，保留消费方使用的名称和编码。遵循[契约兼容规范](api-data-standards.md)，包括改名影响已发布类型或由协议、生成器规定的名称时。
 
 ## TypeScript 与 Vue 组织
 
