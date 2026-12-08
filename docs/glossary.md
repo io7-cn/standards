@@ -583,9 +583,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **Union type / discriminator / exhaustive handling · 联合类型／判别值／穷尽处理**
 
-**EN:** A type representing exactly one of a finite set of alternatives, each of which may have a different data shape. Exhaustive handling accounts for every declared case. A discriminator is an explicit value that identifies the active case when it is needed, especially across an external contract. It is part of the contract's meaning and is distinct from display text. Use language or framework support available in the project's pinned toolchain.
+**EN:** A type representing exactly one of a finite set of alternatives, each of which may have a different data shape. Each branch carries its meaningful payload, with required fields mandatory and nullable fields reserved for optional values within that branch. Exhaustive handling accounts for every declared case. A discriminator identifies the active case through an explicit field or protocol-defined marker and its value, especially across an external contract. It is part of the contract's meaning and is distinct from display text. Use language or framework support available in the project's pinned toolchain.
 
-**中：** 表示有限候选分支中恰好一个分支的类型，各分支可以具有不同的数据结构。穷尽处理覆盖每一个已声明分支。需要识别实际分支时，尤其是在对外契约中，判别值是明确标识该分支的值，属于契约语义，不等同于展示文案。使用项目固定工具链已支持的语言或框架能力。
+**中：** 表示有限候选分支中恰好一个分支的类型，各分支可以具有不同的数据结构。分支携带自身有意义的载荷，必需字段必须提供，可空字段仅用于本分支内的可缺省值。穷尽处理覆盖每一个已声明分支。判别标记通过明确的字段或协议规定的标记及其取值识别实际分支，尤其用于对外契约；它属于契约语义，不等同于展示文案。使用项目固定工具链已支持的语言或框架能力。
 
 ### TODO
 

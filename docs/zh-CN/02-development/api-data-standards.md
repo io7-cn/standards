@@ -23,7 +23,7 @@
 
   是否可直接修订未发布契约而不支持已放弃的内部中间方案，按[首次部署基线条件](#first-deployment-baseline)判断。
 
-  对外可见的[联合类型](../../glossary.md#union-type)须在契约中定义明确、稳定的[判别值](../../glossary.md#union-type)及各分支的数据结构。不得通过展示文案识别分支。记录受支持客户端如何处理未知分支，分支增删、判别值及载荷变更均按兼容与迁移流程评估。
+  对外可见的[联合类型](../../glossary.md#union-type)须在契约中定义明确、稳定的[判别字段](../../glossary.md#union-type)或协议规定的分支标记、其取值及各分支的数据结构。消费者按该判别标记匹配已声明分支，不根据无关可空字段推断分支，也不通过展示文案识别分支。记录受支持客户端如何处理未知分支，分支增删、判别值及载荷变更均按兼容与迁移流程评估。
 
   例如，`NotificationTarget` 可通过稳定的 `kind` 值区分 `{"kind":"email","address":"recipient@example.com"}` 与 `{"kind":"webhook","url":"https://hooks.example.com/events"}`。
 

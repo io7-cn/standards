@@ -23,7 +23,7 @@
 
   The [first-deployment baseline conditions](#first-deployment-baseline) define when an unpublished contract may be revised directly without supporting discarded internal designs.
 
-  For externally visible [union types](../../glossary.md#union-type), define explicit, stable [discriminator](../../glossary.md#union-type) values and each case's data shape in the contract. Do not identify cases by display text. Record how supported clients handle unknown cases, and assess case additions, removals, discriminator changes and payload changes through the compatibility and migration workflow.
+  For externally visible [union types](../../glossary.md#union-type), define an explicit, stable [discriminator](../../glossary.md#union-type) field or protocol-defined case marker, its values and each case's data shape in the contract. Consumers match that discriminator to the declared case; do not infer variants from unrelated nullable fields or identify cases by display text. Record how supported clients handle unknown cases, and assess case additions, removals, discriminator changes and payload changes through the compatibility and migration workflow.
 
   For example, a `NotificationTarget` can distinguish `{"kind":"email","address":"recipient@example.com"}` from `{"kind":"webhook","url":"https://hooks.example.com/events"}` using stable `kind` values.
 
