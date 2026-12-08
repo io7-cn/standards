@@ -49,6 +49,8 @@ Review or a repository structure check enforces filenames, layout, ownership and
 
 - **STY-03 MUST** use the identifier rules below. Spell out domain words. Use verbs for operations, nouns for types and properties, and affirmative boolean names such as `IsEnabled` or `hasItems`. Use the `Async` suffix where an asynchronous interface allows it. Name tests after the behavior and outcome, as in `CreateOrderRejectsEmptyItems`.
 
+  For registered application operations, use complete business-semantic operation names in operation contracts, implementation classes and filenames, without relying on an enclosing service or parent interface to complete the meaning. Prefer the operation name directly for the implementation class; do not mechanically add `Handler` solely to describe its role. For example, use `CreateOrder` as the operation and implementation name, `CreateOrder.cs` for the implementation file, and the paired `CreateOrderRequest` and `CreateOrderResponse` contract types under STY-06. Honor framework-mandated names and handle published names through the [contract compatibility rules](api-data-standards.md).
+
 The table shows the exact `dotnet_naming_rule` prefix. Its `.symbols`, `.style` and `.severity` properties bind a `dotnet_naming_symbols` selector to a `dotnet_naming_style`. The template defines applicable kinds and accessibility, required modifiers, prefixes and casing. The template uses the tooling defaults at the diagnostic-ID level for `IDE0005`, `IDE0055` and `IDE1006`. Each custom naming rule includes its required `.severity` field.
 
 | Symbol and convention | EditorConfig rule prefix |

@@ -959,6 +959,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [EF Core — Entity Framework Core](#ef-core) | Entity Framework Core 数据访问框架 |
 | [Primary key](#primary-key) | 主键 |
 | [Database transaction](#transaction) | 数据库事务 |
+| [Unit of work](#unit-of-work) | 工作单元 |
+| [Domain repository](#domain-repository) | 领域仓储 |
+| [ORM — Object-Relational Mapping / query provider](#orm) | 对象关系映射／查询提供器 |
 | [Schema or data migration](#migration) | 结构迁移／数据迁移 |
 | [First-deployment baseline](#first-deployment-baseline) | 首次部署基线 |
 | [Backfill](#backfill) | 回填 |
@@ -1111,6 +1114,30 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A group of operations whose changes commit together or are rolled back together. Isolation governs how concurrent transactions interact.
 
 **中：** 一组一起提交或回滚的操作；隔离规则决定并发事务之间如何相互影响。
+
+### Unit of work
+
+**Unit of work · 工作单元**
+
+**EN:** A coordination scope for persistence changes and their completion. The selected framework defines its lifetime and relationship to database transactions; ownership and commit/rollback behavior must be explicit. It is a separate responsibility from a repository's domain-specific access operations.
+
+**中：** 协调持久化变更及其完成过程的范围。所选框架定义其生命周期及与数据库事务的关系，所有权和提交／回滚行为须明确。它与仓储提供领域访问操作的职责分开。
+
+### Domain repository
+
+**Domain repository · 领域仓储**
+
+**EN:** An abstraction for the persisted aggregates or facts needed by domain rules. A Domain-owned interface expresses the minimum business semantics those rules require, with its implementation outside Domain. An Application storage interface can extend it for use case needs. This is a persistence concept, distinct from a Git repository.
+
+**中：** 抽象领域规则需要的持久化聚合或事实。由 Domain 持有的接口表达规则所需的最小业务语义，实现位于 Domain 之外。Application 的存储接口可按用例需要扩展它。这里指持久化概念，与 Git 代码仓库不同。
+
+### ORM
+
+**ORM — Object-Relational Mapping / query provider · 对象关系映射／查询提供器**
+
+**EN:** ORM maps application objects to relational storage. A query provider translates query expressions into operations on a data source. Exposing provider-specific contracts or types makes a caller depend on that query or persistence engine rather than a domain-semantic interface.
+
+**中：** ORM 将应用对象映射到关系型存储；查询提供器将查询表达式转换为数据源上的操作。暴露提供器专属契约或类型，会使调用者依赖查询或持久化引擎，而非表达领域语义的接口。
 
 ### Migration
 

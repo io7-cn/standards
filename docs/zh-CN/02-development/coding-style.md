@@ -49,6 +49,8 @@
 
 - **STY-03 MUST（必须）** 遵循下表的命名规则。使用完整领域术语。操作用动词，类型和属性用名词，布尔值优先用肯定式名称，如 `IsEnabled` 或 `hasItems`。异步接口允许时使用 `Async` 后缀。测试名说明行为及预期结果，例如 `CreateOrderRejectsEmptyItems`。
 
+  注册应用操作时，操作契约、实现类及文件使用完整且有业务语义的操作名，不依赖所属服务或父接口补全含义。实现类优先直接采用操作名，不仅为说明处理器角色而机械添加 `Handler`。例如，操作与实现类均使用 `CreateOrder`，实现文件使用 `CreateOrder.cs`，并按 STY-06 配对使用 `CreateOrderRequest` 与 `CreateOrderResponse` 契约类型。保留框架强制的名称，已发布名称按[契约兼容规范](api-data-standards.md)处理。
+
 下表给出准确的 `dotnet_naming_rule` 前缀。其 `.symbols`、`.style` 和 `.severity` 属性关联 `dotnet_naming_symbols` 选择器与 `dotnet_naming_style`。模板定义适用类型、可见性、修饰符、前缀及大小写。`IDE0005`、`IDE0055` 和 `IDE1006` 在诊断编号层级沿用工具默认级别。每条自定义命名规则保留其必需的 `.severity` 字段。
 
 | 命名对象及写法 | EditorConfig 规则前缀 |
