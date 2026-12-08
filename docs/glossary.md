@@ -1398,6 +1398,8 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | English term / abbreviation | 中文规范用语 |
 | --- | --- |
 | [ASP.NET Core](#asp-net-core) | ASP.NET Core 应用框架 |
+| [Dependency injection (DI)](#dependency-injection) | 依赖注入 |
+| [Hosted service / background service](#hosted-service) | 托管服务／后台服务 |
 | [Blazor](#blazor) | Blazor 组件框架 |
 | [Component library](#component-library) | 组件库 |
 | [CSS — Cascading Style Sheets](#css) | 层叠样式表 |
@@ -1414,6 +1416,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [React](#react) | React 界面库 |
 | [Vite](#vite) | Vite 前端构建工具 |
 | [Vue](#vue) | Vue 前端框架 |
+
+### Dependency injection
+
+**Dependency injection (DI) · 依赖注入**
+
+**EN:** Supplying a component's dependencies from outside it, commonly through a container. A registration tells the container how to resolve a service and manage its lifetime. Duplicate registrations can affect single-service resolution or collections; intentional multiple implementations and aliases are separate design choices. See [.NET service registration](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration).
+
+**中：** 从组件外部提供其依赖的方式，通常由容器完成。注册告知容器如何解析服务及管理生命周期。重复注册可能影响单个服务的解析或服务集合；有意提供多个实现及别名属于另外的设计选择。参见 [.NET 服务注册](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration)。
+
+### Hosted service
+
+**Hosted service / background service · 托管服务／后台服务**
+
+**EN:** A component whose startup and shutdown are managed by an application host. In .NET, `IHostedService` defines that lifecycle and `BackgroundService` provides a base for long-running background work. A hosted service may instead perform bounded startup work; it is not necessarily a continuously running loop. See [.NET Generic Host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host).
+
+**中：** 由应用宿主管理启动及停止的组件。在 .NET 中，`IHostedService` 定义该生命周期，`BackgroundService` 为长时间后台工作提供基类。托管服务也可以执行有界的启动任务，不一定是持续运行的循环。参见 [.NET 通用宿主](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)。
 
 ### ASP NET Core
 

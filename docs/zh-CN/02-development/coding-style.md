@@ -55,6 +55,8 @@ C# 文件路径用于导航，不必与[命名空间](../../glossary.md#csharp-n
 
   注册应用操作时，操作契约、实现类及文件使用完整且有业务语义的操作名，不依赖所属服务或父接口补全含义。实现类优先直接采用操作名，不仅为说明处理器角色而机械添加 `Handler`。例如，操作与实现类均使用 `CreateOrder`，实现文件使用 `CreateOrder.cs`，并按 STY-06 配对使用 `CreateOrderRequest` 与 `CreateOrderResponse` 契约类型。保留框架强制的名称，已发布名称按[契约兼容规范](api-data-standards.md)处理。
 
+  [后台托管服务](../../glossary.md#hosted-service)的类型名同时表达其职责和由宿主管理的角色，以便与普通业务服务区分。优先使用相应技术角色名称，例如 .NET `BackgroundService` 实现使用 `ExpiredSessionCleanupBackgroundService`，`IHostedService` 启动任务使用 `SchemaMigrationHostedService`；名称不得暗示实现并未使用的基类或生命周期。通过审查检查这些语义；共享 EditorConfig 没有专门检查此角色区别的规则。
+
 下表给出准确的 `dotnet_naming_rule` 前缀。其 `.symbols`、`.style` 和 `.severity` 属性关联 `dotnet_naming_symbols` 选择器与 `dotnet_naming_style`。模板定义适用类型、可见性、修饰符、前缀及大小写。`IDE0005`、`IDE0055` 和 `IDE1006` 在诊断编号层级沿用工具默认级别。每条自定义命名规则保留其必需的 `.severity` 字段。
 
 | 命名对象及写法 | EditorConfig 规则前缀 |
