@@ -829,9 +829,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **RBAC — Role-Based Access Control · 基于角色的访问控制**
 
-**EN:** Assign permissions to roles and grant roles to actors. This is one way to enforce scoped access and least privilege.
+**EN:** Assign permissions to roles and grant roles to actors. This is one way to enforce scoped access and least privilege. A scoped role assignment relates an actor, a role and the authorization scope in which it applies. That scope owns grant/revocation semantics, uniqueness and audit requirements; the relationship need not use a universal database table layout.
 
-**中：** 权限赋予角色，角色再授予主体；这是实现限域访问和最小权限的一种方式。
+**中：** 权限赋予角色，角色再授予主体；这是实现限域访问和最小权限的一种方式。范围内的角色关联表达主体、角色及其生效的授权范围。该范围负责授予／撤销语义、唯一性与审计要求；关联不限定为统一的数据库表结构。
 
 ### Least privilege
 
@@ -964,6 +964,8 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Expand and contract](#expand-and-contract) | 先扩展后收紧 |
 | [UTC — Coordinated Universal Time](#utc) | 协调世界时 |
 | [ID — Identifier](#id) | 标识符 |
+| [ID generation / identity / sequence](#id-generation) | ID 生成／数据库自增／序列 |
+| [Persistence mapping / round trip](#persistence-mapping) | 持久化映射／往返转换 |
 
 ### API
 
@@ -1148,6 +1150,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A value that identifies an object, record or event within a defined scope. IDs can be opaque; their serialization is part of a public contract when exposed.
 
 **中：** 在约定范围内标识对象、记录或事件的值。ID 可以不携带业务含义，对外暴露时其序列化方式属于公开契约。
+
+### ID generation
+
+**ID generation / identity / sequence · ID 生成／数据库自增／序列**
+
+**EN:** A strategy for assigning identifiers within a declared uniqueness scope. Its generation authority may be the application or the database. An identity column asks the database to generate a value for an inserted row; a sequence supplies values from a database-managed series. Multiple running instances must use the coordination required by the selected strategy, including across restarts and existing data. These are strategy choices, not a universal preference for one storage mechanism.
+
+**中：** 在约定唯一性范围内分配标识符的策略，生成来源可以在应用侧或数据库侧。identity 列由数据库为插入行生成值，序列从数据库维护的序列中提供值。多个运行实例须采用所选策略要求的协调机制，并覆盖重启与既有数据场景。这些是策略选择，不代表普遍偏好某种存储机制。
+
+### Persistence mapping
+
+**Persistence mapping / round trip · 持久化映射／往返转换**
+
+**EN:** The conversion between a domain representation and its stored form. A round trip writes a supported domain value and reads it back with its meaning preserved; upgrade tests also cover previously stored data. The mapping's constraints and supported queries matter as well as serialization. Its physical layout depends on the provider and requirements, rather than a universal single-column rule.
+
+**中：** 领域表示与存储形式之间的转换。往返转换要求写入并读回受支持的领域值后保留其含义，升级测试还需覆盖既有存储数据。除序列化外，映射的约束及可支持的查询同样重要。物理布局由提供方与需求决定，不统一限定为单列。
 
 ## 运维与维护 · Operations and maintenance
 

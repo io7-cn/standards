@@ -20,6 +20,8 @@
 
 - **API-04 MUST（必须）** 重复副作用有风险的可重试写入须去重。定义[幂等键](../../glossary.md#idempotency)的范围、有效期、请求不匹配时的行为及重放结果，原子处理并发重复请求。客户端只在总时间预算内重试符合条件的操作，并遵循重试提示。
 - **DAT-01 MUST（必须）** 使用一致的 [Schema](../../glossary.md#schema) 命名（新 [SQL](../../glossary.md#sql) [Schema](../../glossary.md#schema) 默认 [snake_case](../../glossary.md#naming-case)）、[稳定主键](../../glossary.md#primary-key)及显式空值、约束和[事务边界](../../glossary.md#transaction)。按真实查询设计索引并评估写入开销。持久化时间点使用 [UTC](../../glossary.md#utc)；按需保留业务时区并记录公开时间和 [ID](../../glossary.md#id) 编码。
+
+  记录各主键的[生成来源](../../glossary.md#id-generation)与唯一性范围。不得让应用生成器与独立的数据库 [identity 或序列](../../glossary.md#id-generation)竞争生成同一个主键。数据库侧生成仍是项目可选的有效策略。验证多实例并发及重启时的唯一性，并配置生成方案所需的协调机制；确保新值不与既有 ID 冲突。变更策略时按 DAT-02–03 和 API-03，通过迁移与兼容流程保留既有 ID、[外键引用](../../glossary.md#primary-key)及公开编码。
 - **DAT-02 MUST（必须）** 将迁移入库审查，在空库及有代表性的旧库升级场景验证，并检查模型／[Schema](../../glossary.md#schema) 漂移。[EF Core](../../glossary.md#ef-core) 使用批准工具和项目启动路径；审查生成 [SQL](../../glossary.md#sql) 及为保护数据而手工调整的部分。增加必填字段、唯一索引或[外键](../../glossary.md#primary-key)前检查历史行。
 - **DAT-03 MUST（必须）** 明确迁移顺序、锁／耗时预算、分批、续跑及安全[回滚](../../glossary.md#rollback)／[向前修复](../../glossary.md#roll-forward)。采用[扩展 →](../../glossary.md#expand-and-contract) 部署兼容读写方 → [回填](../../glossary.md#backfill)与校验 → 旧客户端退出后收紧或清理的顺序。保留身份和数据；首个兼容版本不做破坏性清理。
 - **DAT-04 MUST（必须）** 定义备份保留期、[RPO](../../glossary.md#rpo)（可接受的数据损失）和 [RTO](../../glossary.md#rto)（[恢复时间目标](../../glossary.md#rto)）；保护备份，在隔离环境演练恢复。恢复后检查 [Schema](../../glossary.md#schema)、数据行／不变量完整性和关键操作。不可逆变更前确认近期可用恢复点及决策人。
@@ -28,6 +30,8 @@
 
 - **API-05 MUST（必须）** 与消费方协调共享契约变更。先确认请求与响应行为，再验证服务提供方的实际映射，按契约包的发布流程授权发布。将消费方更新到经验证的确切包版本，并针对兼容的提供方测试实际调用、权限和错误行为。关联契约、提供方和消费方的变更。软件包发布与服务部署各自保留验证和交付记录。
 - **DAT-05 MUST（必须）** 用映射的集合和关系约束表示关系型数据库的一对多关系。子记录随父记录一起管理时使用拥有型集合。子记录有独立身份或生命周期时使用独立实体关系。受影响的 [EF Core](../../glossary.md#ef-core) 服务构建后，针对所配置的上下文检查是否仍有未生成迁移的模型变更。使用项目工具生成缺失的迁移，并结合有代表性的既有数据审查迁移操作。
+
+  默认持久化映射无法表达领域类型时，在持久化层提供显式[映射或转换](../../glossary.md#persistence-mapping)，例如类型与提供方支持时采用 [EF Core 值转换器](https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions)。明确存储表示、约束及查询需求，据此选择单列、多列或其他受支持的表示。针对受支持的领域状态与兼容要求，验证旧数据、迁移及[往返转换](../../glossary.md#persistence-mapping)。
 
 项目工具支持时，使用配置好的启动项目和上下文执行 `dotnet ef migrations has-pending-model-changes`，检查模型是否仍有变更需要生成迁移。另行执行升级测试，确认迁移保护了既有数据。参见 [EF Core 迁移工具](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing)。
 

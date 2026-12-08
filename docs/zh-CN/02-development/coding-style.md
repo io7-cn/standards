@@ -5,9 +5,9 @@
 这是 C#、[TypeScript](../../glossary.md#ts) 和 [CSS](../../glossary.md#css) 的统一写法。新代码及既有文件中本次修改的部分均按此执行。无关旧代码的格式归一化单独提交审查。
 
 - **STY-01 MUST（必须）** 接入统一 [EditorConfig](../../glossary.md#editorconfig) 并执行项目配置的检查。前端代码使用统一的 [Prettier](../../glossary.md#prettier) 设置，格式校验范围限定在适用的前端文件。局部覆盖时记录文件范围、替代规则和原因。偏离强制要求须遵循[例外流程](../README.md)。配置与书面规则同步维护。
-- **STY-02 MUST（必须）** 根据项目职责选择源码目录结构。领域层按业务能力组织，宿主层按技术职责组织。其他项目按自身职责选择。同级目录采用一致的划分原则。相关代码需要进一步区分时，增设子目录。保留构建框架要求的路径。分开放置生成代码、构建产物及第三方资源。对入库的生成文件记录再生成方法。测试放在被测代码旁或可对应查找的测试目录。
+- **STY-02 MUST（必须）** 根据项目职责选择源码目录结构。领域层按业务能力组织，宿主层按技术职责组织。其他项目按自身职责选择。同级目录采用一致的划分原则。显式以单个领域概念或[聚合根](../../glossary.md#aggregate)命名的目录使用单数，业务能力目录按其含义命名。相关代码需要进一步区分时，增设子目录。保留构建框架要求的路径。分开放置生成代码、构建产物及第三方资源。对入库的生成文件记录再生成方法。测试放在被测代码旁或可对应查找的测试目录。
 
-  在显式建模[聚合](../../glossary.md#aggregate)的业务能力内部，以各[聚合根](../../glossary.md#aggregate)作为目录边界，将其拥有的[实体](../../glossary.md#aggregate)、[值对象](../../glossary.md#value-object)及专属领域规则放在一起。显式以单个聚合根命名的目录使用单数，如 `Ordering/Order/`；业务能力目录按其含义命名。跨聚合的领域概念仅在具有明确共享职责时单独组织。没有聚合模型的代码无需为此引入聚合。
+  在显式建模[聚合](../../glossary.md#aggregate)的业务能力内部，以各[聚合根](../../glossary.md#aggregate)作为目录边界，将其拥有的[实体](../../glossary.md#aggregate)、[值对象](../../glossary.md#value-object)及专属领域规则放在一起，如 `Ordering/Order/`。跨聚合的领域概念仅在具有明确共享职责时单独组织。没有聚合模型的代码无需为此引入聚合。
 
   Contract 项目中的 `Models/` 与 `Requests/` 可在分组有助于查找时，各自按稳定业务边界设置子目录。同级目录沿用一致的划分原则，不为分组设置固定的文件数量阈值。
 
@@ -41,7 +41,7 @@
 | C# 契约 | 操作的请求与直接响应同放在 `Requests/` 下的 `<Operation>Request.cs`。共用模型与枚举放在 `Models/`，服务接口放在契约项目根目录。可选子目录遵循 STY-02。 | `Requests/Ordering/CreateOrderRequest.cs` 包含 `CreateOrderRequest` 与 `CreateOrderResponse`；`Models/Ordering/OrderSummary.cs` 包含可复用的 `OrderSummary`。 |
 | [Blazor](../../glossary.md#blazor) | Razor 标记、可选后台代码和隔离样式就近放置。公开静态资源放入 `wwwroot/`。 | `OrderSummary.razor`、`OrderSummary.razor.cs`、`OrderSummary.razor.css` |
 | [Vue](../../glossary.md#vue) 与 [TypeScript](../../glossary.md#ts) | 组件文件用大驼峰。其他模块及功能目录用全小写连字符命名。仅在明确的功能或包入口使用 `index.ts`。 | `src/features/orders/OrderSummary.vue`、`order-client.ts` |
-| 测试 | 在独立测试项目中，单个功能的测试沿用被测源码在源项目内的相对目录结构。用名称或目录区分单元、集成与端到端测试。 | `src/Orders/Payments/OrderService.cs` → `tests/Orders.Tests/Payments/OrderServiceTests.cs` |
+| 测试 | 独立测试项目放在仓库级 `tests/` 或等效的独立测试树中，与生产 `src/` 分离。单个功能的测试沿用被测源码在源项目内的相对目录结构。用名称或目录区分单元、集成与端到端测试。保留所选技术栈要求的其他合理布局。 | `src/Orders/Payments/OrderService.cs` → `tests/Orders.Tests/Payments/OrderServiceTests.cs` |
 
 文件名、布局、归属和依赖方向由审查或项目结构检查执行。EditorConfig 根据文件路径选择设置。
 

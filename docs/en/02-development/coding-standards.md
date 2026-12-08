@@ -14,6 +14,8 @@
 
   An [aggregate](../../glossary.md#aggregate) uses its semantic [value object](../../glossary.md#value-object) types directly in its state and method signatures. Handle primitive representations with explicit conversions at persistence, transport and framework adapter boundaries. Verify affected mappings and follow the project's [migration](../../glossary.md#migration) and [compatibility](api-data-standards.md) workflows.
 
+  Prefer supported types that best express an aggregate's business invariants, including [union types](../../glossary.md#union-type) for mutually exclusive states. Do not weaken these types into groups of nullable fields or parallel flags solely to fit a persistence framework's default mapping. Handle the difference in the persistence layer under [DAT-05](api-data-standards.md).
+
 - **COD-03 MUST** model absence explicitly, validate external input and represent known business failures as explicit [results](../../glossary.md#operation-result). Technical exceptions, programming errors and cancellation follow infrastructure policies instead of becoming business-failure cases. Preserve useful error context and map errors at the transport boundary. Catch only to recover, translate or add useful context; propagate cancellation and avoid silent fallbacks.
 
   For operations with expected failure paths, such as construction, lookup or change, a [Try-style API](../../glossary.md#try-pattern) may express the outcome. C# `TryXxx` methods may use `bool`/`out` or a named result; choose by meaning and caller readability, without imposing a fixed parameter-count rule.
@@ -51,6 +53,8 @@ Record the selected stack, supported versions and verification commands in the p
 
 - **COD-15 MUST** give shared internal protocols an explicit owner and place them outside any one consumer's implementation. Keep wire models and validation separate from client session policy, server persistence and public [SDK](../../glossary.md#sdk) declarations. Document which components depend on each boundary and verify the affected consumers.
 - **COD-16 MUST** check the project's pinned framework for existing transport, serialization and lifecycle primitives before implementing an equivalent. Reuse a supported primitive when it preserves the [contract](../../glossary.md#contract). Where a requirement needs a dedicated adapter, document the gap and verify the behavior it protects, such as a response-size limit, cancellation or authentication retry policy.
+
+  In [NOF](../../glossary.md#nof) projects that have chosen application-assigned `long` [IDs](../../glossary.md#id), prefer `[NewableValueObject]` on the strongly typed ID and its generated factory, for example `OrderId.New(idGenerator)`, using the host-configured `IIdGenerator`. Follow DAT-01's [generation authority](../../glossary.md#id-generation), uniqueness and migration requirements; this profile does not select the key-generation strategy for other projects.
 
 ### TypeScript
 
