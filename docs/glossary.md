@@ -429,6 +429,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [UI — User Interface](#ui) | 用户界面 |
 | [TS — TypeScript](#ts) | TypeScript |
 | [I/O — Input/Output](#io) | 输入／输出 |
+| [Model binding / input binding](#model-binding) | 模型绑定／输入绑定 |
 | [Operation result / expected business failure](#operation-result) | 操作结果／预期业务失败 |
 | [Runtime exception / custom exception](#runtime-exception) | 运行时异常／自定义异常 |
 | [Structured error identifier](#structured-error-identifier) | 结构化错误标识 |
@@ -965,6 +966,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Schema](#schema) | 模式／结构定义 |
 | [REST — Representational State Transfer](#rest) | 表述性状态转移 |
 | [HTTP — Hypertext Transfer Protocol](#http) | 超文本传输协议 |
+| [Cookie](#cookie) | HTTP 状态数据 |
 | [RFC — Request for Comments](#rfc) | 互联网技术文档编号体系 |
 | [OpenAPI Specification](#openapi) | OpenAPI 接口描述规范 |
 | [RPC — Remote Procedure Call](#rpc) | 远程过程调用 |
@@ -1002,6 +1004,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **中：** 程序调用另一组件或服务的约定边界，契约包括输入、输出、错误及兼容性。
 
+### Model binding
+
+**Model binding / input binding · 模型绑定／输入绑定**
+
+**EN:** Reading transport data and converting it into an operation's input values or model. Frameworks may automate this process; manual binding is appropriate when the default mechanism does not support the required representation. Binding is separate from executing the business use case and its validation and authorization rules.
+
+**中：** 读取传输数据，并将其转换为操作的输入值或模型的过程。框架可自动完成此过程；默认机制不支持所需表示时，可手工绑定。绑定与业务用例及其校验、授权规则的执行是不同职责。
+
 ### Contract
 
 **Interface contract · 接口契约**
@@ -1033,6 +1043,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** An architectural style for distributed systems. In this standard, REST APIs model resources and use HTTP methods, status codes and representations consistently.
 
 **中：** 一种分布式系统架构风格；本文中的 REST API 以资源建模，并一致使用 HTTP 方法、状态码与资源表示。
+
+### Cookie
+
+**Cookie · HTTP 状态数据**
+
+**EN:** Data a server can ask a user agent to retain and send with later matching HTTP requests, using `Set-Cookie` and `Cookie` headers. It can carry a session credential or other state; its protocol representation is separate from the application's identity decisions. See [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265.html).
+
+**中：** 服务器可通过 `Set-Cookie` 让用户代理保存，并通过后续匹配请求的 `Cookie` 标头回传的数据。它可以承载会话凭据或其他状态，其协议表示与应用的身份决策是不同职责。参见 [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265.html)。
 
 ### HTTP
 

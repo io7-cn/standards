@@ -8,6 +8,9 @@
 ## 规范
 
 - **API-01 MUST（必须）** 定义契约真源：[REST](../../glossary.md#rest) 用 [OpenAPI](../../glossary.md#openapi)，[gRPC](../../glossary.md#grpc) 用 [Protobuf](../../glossary.md#protobuf)，其他 [RPC](../../glossary.md#rpc) 用等效 [Schema](../../glossary.md#schema)。与实现、示例同步版本管理，在 [CI](../../glossary.md#ci-cd) 验证客户端生成和兼容性。[REST](../../glossary.md#rest) 优先用资源名词、一致命名和正确 [HTTP](../../glossary.md#http) 语义（如 `GET /v1/orders/{orderId}`）；记录过滤条件、允许排序字段和带稳定排序的[有界分页](../../glossary.md#pagination)。[Protobuf](../../glossary.md#protobuf) 保留已删除字段的编号和名称。
+
+  对外公开的每个应用用例均在其[契约](../../glossary.md#contract)中显式声明操作及可预期[结果](../../glossary.md#operation-result)。即使文件流、[Cookie](../../glossary.md#cookie) 或其他传输形式需要手工[输入绑定](../../glossary.md#model-binding)或响应呈现，该要求仍然适用。传输适配器可读取这些输入、调用已声明的操作并呈现输出。属于该用例的身份、存储逻辑及业务编排通过应用操作及其依赖完成；协议处理按 [COD-10](coding-standards.md) 留在适配器内。使用所选契约技术表达业务输入与结果，共享业务 Contract 模型不包含原始宿主请求／响应类型及纯协议数据。按 [TST-02](../03-quality/testing-standards.md) 验证手工适配的路径，并按 API-03 保持受支持契约的兼容性。
+
 - **API-02 MUST（必须）** 记录校验、[鉴权](../../glossary.md#authentication-and-authorization)、[限流](../../glossary.md#rate-limit)、超时和稳定的机器可读错误。[REST](../../glossary.md#rest) 使用 [RFC 9457 Problem Details](../../glossary.md#rfc) 或已记录的既有错误结构。请求无效用 400，未[认证](../../glossary.md#authentication-and-authorization)或[认证](../../glossary.md#authentication-and-authorization)无效用 401，无权限用 403，资源不存在或有意隐藏用 404，状态冲突用 409，[限流](../../glossary.md#rate-limit)用 429，服务端故障用 5xx。[gRPC](../../glossary.md#grpc) 使用标准状态码和安全错误详情。不得暴露堆栈、密钥或[跨租户](../../glossary.md#tenant-isolation)数据。
 
   在各操作的[契约](../../glossary.md#contract)中声明调用者可处理的预期业务失败；[NOF](../../glossary.md#nof) 项目使用 `FailureCase`。Application 将领域[结果](../../glossary.md#operation-result)映射为声明的分支，Domain 保持独立于 Contract。技术异常与取消由基础设施策略处理，不将其凑入业务失败分支。
