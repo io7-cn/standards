@@ -960,6 +960,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Primary key](#primary-key) | 主键 |
 | [Database transaction](#transaction) | 数据库事务 |
 | [Unit of work](#unit-of-work) | 工作单元 |
+| [Application write Store / persistence session](#persistence-session) | 应用写入存储接口／持久化会话 |
 | [Domain repository](#domain-repository) | 领域仓储 |
 | [ORM — Object-Relational Mapping / query provider](#orm) | 对象关系映射／查询提供器 |
 | [Schema or data migration](#migration) | 结构迁移／数据迁移 |
@@ -1124,6 +1125,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A coordination scope for persistence changes and their completion. The selected framework defines its lifetime and relationship to database transactions; ownership and commit/rollback behavior must be explicit. It is a separate responsibility from a repository's domain-specific access operations.
 
 **中：** 协调持久化变更及其完成过程的范围。所选框架定义其生命周期及与数据库事务的关系，所有权和提交／回滚行为须明确。它与仓储提供领域访问操作的职责分开。
+
+### Persistence session
+
+**Application write Store / persistence session · 应用写入存储接口／持久化会话**
+
+**EN:** In an interface-based layered persistence architecture, a write Store can combine a domain repository contract with persistence-session capabilities. The session provides the selected stack's change-saving and transaction operations. Stores participating in one business transaction share the scoped infrastructure session, while the use case owns coordination and the commit decision. A pure query interface does not require those write capabilities.
+
+**中：** 在采用接口的分层持久化架构中，写入 Store 可组合领域仓储契约与持久化会话能力。会话提供所选技术栈的变更保存与事务操作。参与同一业务事务的 Store 共享作用域内的基础设施会话，用例负责协调和提交决定。纯查询接口无需承担这些写入能力。
 
 ### Domain repository
 
