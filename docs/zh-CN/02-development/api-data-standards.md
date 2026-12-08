@@ -25,6 +25,9 @@
 
   记录各主键的[生成来源](../../glossary.md#id-generation)与唯一性范围。不得让应用生成器与独立的数据库 [identity 或序列](../../glossary.md#id-generation)竞争生成同一个主键。数据库侧生成仍是项目可选的有效策略。验证多实例并发及重启时的唯一性，并配置生成方案所需的协调机制；确保新值不与既有 ID 冲突。变更策略时按 DAT-02–03 和 API-03，通过迁移与兼容流程保留既有 ID、[外键引用](../../glossary.md#primary-key)及公开编码。
 - **DAT-02 MUST（必须）** 将迁移入库审查，并验证空库安装。除满足[首次部署基线条件](#first-deployment-baseline)外，还须验证有代表性的旧库升级场景。检查模型／[Schema](../../glossary.md#schema) 漂移。[EF Core](../../glossary.md#ef-core) 使用批准工具和项目启动路径；审查生成 [SQL](../../glossary.md#sql) 及为保护数据而手工调整的部分。增加必填字段、唯一索引或[外键](../../glossary.md#primary-key)前检查历史行。
+
+  **条件性示例——服务启动时迁移：** 项目选择在启动时自动应用 [Schema](../../glossary.md#schema) 迁移时，将其接入所选宿主框架已批准的正常启动流程。等待迁移成功完成后，再启动依赖该结构的请求监听器或后台任务。迁移失败时，不启动依赖组件，也不得将服务报告为[就绪](../../glossary.md#health-and-readiness)。验证空库启动及已有库重启，保留数据且不重复应用已完成的迁移；DAT-02 要求时还须验证受支持的升级场景。DAT-03–04 及[部署控制](../04-delivery/cicd-standards.md)仍然适用。其他项目仍可选择独立且经批准的迁移步骤作为交付策略。
+
 - **DAT-03 MUST（必须）** 明确迁移顺序、锁／耗时预算、分批、续跑及安全[回滚](../../glossary.md#rollback)／[向前修复](../../glossary.md#roll-forward)。需要继续支持既有状态时，采用[扩展 →](../../glossary.md#expand-and-contract) 部署兼容读写方 → [回填](../../glossary.md#backfill)与校验 → 旧客户端退出后收紧或清理的顺序。保留身份和数据；首个兼容版本不做破坏性清理。
 - **DAT-04 MUST（必须）** 定义备份保留期、[RPO](../../glossary.md#rpo)（可接受的数据损失）和 [RTO](../../glossary.md#rto)（[恢复时间目标](../../glossary.md#rto)）；保护备份，在隔离环境演练恢复。恢复后检查 [Schema](../../glossary.md#schema)、数据行／不变量完整性和关键操作。不可逆变更前确认近期可用恢复点及决策人。
 
