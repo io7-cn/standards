@@ -429,6 +429,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [UI — User Interface](#ui) | 用户界面 |
 | [TS — TypeScript](#ts) | TypeScript |
 | [I/O — Input/Output](#io) | 输入／输出 |
+| [Operation result / expected business failure](#operation-result) | 操作结果／预期业务失败 |
+| [Try pattern](#try-pattern) | Try 形式 |
+| [Union type / discriminator](#union-type) | 联合类型／判别值 |
 | [TODO — To Do](#todo) | 待办注释 |
 | [Dependency lockfile / locked install](#dependency-lock) | 依赖锁文件／锁定安装 |
 | [Correlation ID](#correlation-id) | 关联 ID |
@@ -531,6 +534,30 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** Operations that interact with resources such as files, networks or databases. Use the applicable timeout and cancellation controls.
 
 **中：** 访问文件、网络、数据库等资源的操作，应使用适用的超时与取消控制。
+
+### Operation result
+
+**Operation result / expected business failure · 操作结果／预期业务失败**
+
+**EN:** An explicit success or failure outcome with the data needed by its caller. An expected business failure is a known rejection the caller can handle, such as a missing resource or a disallowed state change. It is distinct from an unexpected technical fault or cancellation. A result need not be a particular generic wrapper type.
+
+**中：** 显式表示成功或失败并携带调用者所需数据的操作结局。预期业务失败是调用者可处理的已知拒绝，例如资源不存在或状态不允许变更；它不同于意外技术故障或取消。结果不限定为某一种泛型包装类型。
+
+### Try pattern
+
+**Try pattern · Try 形式**
+
+**EN:** An API shape that makes expected failure a normal return path instead of an exception. In C#, `TryXxx` may communicate success with `bool` and an `out` value, or return a named result containing the outcome and relevant data. The form should fit the operation and its callers rather than a fixed count of parameters.
+
+**中：** 将预期失败表达为正常返回路径而非异常的 API 形式。在 C# 中，`TryXxx` 可用 `bool` 表达成功与否并通过 `out` 返回值，也可返回包含结果及相关数据的具名类型。具体形式应适合操作与调用方，不取决于固定的参数数量。
+
+### Union type
+
+**Union type / discriminator · 联合类型／判别值**
+
+**EN:** A type representing exactly one of a finite set of alternatives, each of which may have a different data shape. A discriminator is an explicit value that identifies the active case when it is needed, especially across an external contract. It is part of the contract's meaning and is distinct from display text. Use language or framework support available in the project's pinned toolchain.
+
+**中：** 表示有限候选分支中恰好一个分支的类型，各分支可以具有不同的数据结构。需要识别实际分支时，尤其是在对外契约中，判别值是明确标识该分支的值，属于契约语义，不等同于展示文案。使用项目固定工具链已支持的语言或框架能力。
 
 ### TODO
 
@@ -1269,6 +1296,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Design token](#design-token) | 设计变量 |
 | [Layered architecture](#layered-architecture) | 分层架构 |
 | [Aggregate / aggregate root](#aggregate) | 聚合／聚合根 |
+| [Value object](#value-object) | 值对象 |
 | [Use case handler / orchestration](#use-case-handler) | 用例处理器／用例编排 |
 | [Node.js](#node-js) | Node.js 运行时 |
 | [NOF](#nof) | NOF 应用框架 |
@@ -1331,9 +1359,17 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **Aggregate / aggregate root · 聚合／聚合根**
 
-**EN:** A domain consistency boundary containing related entities and value objects. An entity has its own identity; a value object is defined by its values. The aggregate root is the entity through which changes are coordinated to protect the aggregate's invariants, meaning rules that must remain true. Directory ownership follows the modeled aggregate; sharing a business capability alone does not make types part of one aggregate.
+**EN:** A domain consistency boundary containing related entities and [value objects](#value-object). An entity has its own identity; a value object is defined by its values. The aggregate root is the entity through which changes are coordinated to protect the aggregate's invariants, meaning rules that must remain true. Directory ownership follows the modeled aggregate; sharing a business capability alone does not make types part of one aggregate.
 
-**中：** 包含相关实体和值对象的领域一致性边界。实体具有自身身份，值对象由其取值定义。聚合根是协调聚合变更、维护聚合不变量（必须始终成立的规则）的入口实体。目录归属遵循已建模的聚合；同属一个业务能力不代表相关类型属于同一聚合。
+**中：** 包含相关实体和[值对象](#value-object)的领域一致性边界。实体具有自身身份，值对象由其取值定义。聚合根是协调聚合变更、维护聚合不变量（必须始终成立的规则）的入口实体。目录归属遵循已建模的聚合；同属一个业务能力不代表相关类型属于同一聚合。
+
+### Value object
+
+**Value object · 值对象**
+
+**EN:** A domain value whose meaning, validation and comparison are defined by its contents rather than an independent entity lifecycle. It can represent a business identifier without becoming the identified entity. For example, a `CustomerName` can own name validation and comparison rules, and an `OrderId` can prevent mixing identifiers from different concepts. Values without such meaning need not acquire a wrapper type.
+
+**中：** 按内容定义含义、校验与比较规则的领域值，不具有实体那样独立的生命周期。它可以表达业务标识，但不会因此成为被标识的实体。例如，`CustomerName` 可维护姓名的校验与比较规则，`OrderId` 可避免混用不同概念的标识。没有这类语义的值无需增加包装类型。
 
 ### Use case handler
 
@@ -1355,9 +1391,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **NOF · NOF 应用框架**
 
-**EN:** A .NET application framework that provides facilities such as request handling, remote-call contracts, generated clients and host integration.
+**EN:** A .NET application framework with application operations, invocation policies, contract results, value objects and host integration. `ApplicationService` defines operation containers; `FailureCase` declares expected operation failures. Its value object support includes `IValueObject<T>` and source generation. Follow the capabilities of the project's pinned framework version.
 
-**中：** 提供请求处理、远程调用契约、客户端生成与宿主集成等能力的 .NET 应用框架。
+**中：** 提供应用操作、调用策略、契约结果、值对象及宿主集成等能力的 .NET 应用框架。`ApplicationService` 用于定义操作容器；`FailureCase` 声明操作的预期失败。值对象能力包括 `IValueObject<T>` 及源码生成。按项目固定框架版本支持的能力使用。
 
 ### NuGet
 

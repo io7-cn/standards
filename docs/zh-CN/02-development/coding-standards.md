@@ -9,7 +9,15 @@
 
 - **COD-01 MUST（必须）** 使用项目配置的[格式化器](../../glossary.md#formatter)、[Lint](../../glossary.md#lint) 和导入排序。遵守[统一代码写法](coding-style.md)，文本使用 [UTF-8](../../glossary.md#utf-8)、[LF](../../glossary.md#lf) 及末尾换行。纯格式变更单独提交。命名采用业务术语，操作用动词、类型用名词短语，布尔值用肯定式名称；大小写遵循语言惯例。
 - **COD-02 MUST（必须）** 在信任边界完成校验与[鉴权](../../glossary.md#authentication-and-authorization)，在负责的领域层或等效模块维护业务不变量。分离契约与存储模型。保持函数职责集中，让副作用清晰可见；当独立行为、重复或复杂度妨碍测试和审查时再提取，避免预设未来需求的抽象。
-- **COD-03 MUST（必须）** 显式建模缺失值，校验外部输入，区分预期业务错误与基础设施故障。保留有用的错误上下文，在传输边界映射错误。只为恢复、转换或补充上下文捕获异常；传播取消，避免静默回退。
+
+  对具有自身业务规则、比较语义或业务标识含义的值，显式建模为[值对象](../../glossary.md#value-object)。框架提供成熟能力时复用；[NOF](../../glossary.md#nof) 项目使用固定版本的值对象机制，例如 `IValueObject<T>` 及其生成器。不得仅为引入类型而包装每个原始值。
+
+- **COD-03 MUST（必须）** 显式建模缺失值，校验外部输入，将已知业务失败表示为显式[结果](../../glossary.md#operation-result)。技术异常、编程错误与取消按基础设施策略处理，不转成业务失败分支。保留有用的错误上下文，在传输边界映射错误。只为恢复、转换或补充上下文捕获异常；传播取消，避免静默回退。
+
+  创建、查找、变更等具有预期失败路径的操作，可通过 [Try 形式的 API](../../glossary.md#try-pattern) 表达结果。C# 的 `TryXxx` 方法可使用 `bool`/`out` 或具名结果；按语义和调用方可读性选择，不硬套固定的参数数量规则。
+
+  对互斥且数据形态不同的有限分支，优先使用项目固定版本的语言或框架支持的[联合类型](../../glossary.md#union-type)，避免组合标志位和无关的可空字段。对外可见的分支及其[判别值](../../glossary.md#union-type)遵循[契约兼容规范](api-data-standards.md)。
+
 - **COD-04 MUST（必须）** 使用结构化日志，在可用时带[关联 ID](../../glossary.md#correlation-id)。Debug 用于诊断，Information 用于有意义的状态变化，Warning 用于可恢复异常，Error 用于失败操作。避免传播链上重复记错，脱敏敏感字段并限制指标标签基数。
 - **COD-05 MUST（必须）** 为 [I/O](../../glossary.md#io) 设置超时与取消，限制并发。仅对可安全重复的暂态失败重试，限制次数并使用[退避与随机抖动](../../glossary.md#backoff-and-jitter)。通过事务、锁或条件更新保护共享状态；有风险时验证重放与竞态。
 - **COD-06 SHOULD（推荐）** 注释解释原因、不变量及外部限制；[公共契约](../../glossary.md#contract)应说明错误行为和资源归属。延期工作用 [TODO](../../glossary.md#todo) 标记，例如 `TODO(#123): 原因` 或等效任务链接追踪，清理失效注释。
@@ -19,7 +27,7 @@
 
 | 工作类型 | 参考技术栈 |
 | --- | --- |
-| .NET 服务与软件库 | 使用 C# 和 .NET，适合托管服务时采用 [ASP.NET Core](../../glossary.md#asp-net-core)。已采用 [NOF](../../glossary.md#nof) 的应用沿用其请求处理流程和生成客户端。采用 [EF Core](../../glossary.md#ef-core) 的关系型数据服务，可参考 EF Core 与 [PostgreSQL](../../glossary.md#postgresql) 的组合。 |
+| .NET 服务与软件库 | 使用 C# 和 .NET，适合托管服务时采用 [ASP.NET Core](../../glossary.md#asp-net-core)。已采用 [NOF](../../glossary.md#nof) 的应用沿用其已注册的应用操作及调用管道。采用 [EF Core](../../glossary.md#ef-core) 的关系型数据服务，可参考 EF Core 与 [PostgreSQL](../../glossary.md#postgresql) 的组合。 |
 | 内部管理界面 | 默认采用 [Blazor](../../glossary.md#blazor)。通常由后端团队在开发服务时一并完成管理页面，沿用项目选定的[组件库](../../glossary.md#component-library)。 |
 | 公开产品界面 | 默认采用 [Vue](../../glossary.md#vue)，搭配 [TypeScript](../../glossary.md#ts) 与 [Vite](../../glossary.md#vite)。 |
 | 面向 JavaScript 使用者的软件库 | 以 [TypeScript](../../glossary.md#ts) 为源码，使用 [Node.js](../../glossary.md#node-js) 工具链。公开类型接口的软件包同时发布 JavaScript 和匹配的类型声明。 |
@@ -31,7 +39,9 @@
 
 - **COD-08 MUST（必须）** 声明目标框架及支持的 .NET [SDK](../../glossary.md#sdk)。构建依赖特定 SDK 选择时，用 `global.json` 固定。将共享构建设置放入 `Directory.Build.props`，多项目仓库优先使用 `Directory.Packages.props` 集中管理 [NuGet](../../glossary.md#nuget) 包版本。同仓库内使用项目引用，独立构建的仓库之间通过带版本的软件包依赖。
 - **COD-09 MUST（必须）** 遵守仓库的 `.editorconfig`，新项目启用[可空引用类型](../../glossary.md#nullable-reference-types)。类型和公开成员用 [PascalCase](../../glossary.md#naming-case)，局部变量和参数用 [camelCase](../../glossary.md#naming-case)。参考格式使用四空格缩进和带花括号的控制块，适用时使用文件范围命名空间。接口允许时，异步方法使用 `Async` 后缀。对可取消的 [I/O](../../glossary.md#io) 传递 `CancellationToken`，并等待异步操作完成。
-- **COD-10 MUST（必须）** 保持依赖边界。采用[分层架构](../../glossary.md#layered-architecture)时，Domain 管理业务规则，Application 编排用例。Domain 独立于传输和持久化，传输模型与领域实体分离。由 Host 或 Infrastructure 承担相应的运行时注册与持久化装配。[UI](../../glossary.md#ui) 通过契约或批准的客户端调用。[NOF](../../glossary.md#nof) 项目复用框架注册的处理器、客户端生成及请求上下文。[EF Core](../../glossary.md#ef-core) 变更按项目的[迁移](../../glossary.md#migration)流程执行，并在服务实际使用的数据库引擎上验证行为。
+- **COD-10 MUST（必须）** 保持依赖边界。采用[分层架构](../../glossary.md#layered-architecture)时，Domain 管理业务规则，Application 编排用例。Domain 独立于传输和持久化，传输模型与领域实体分离。由 Host 或 Infrastructure 承担相应的运行时注册与持久化装配。[UI](../../glossary.md#ui) 通过契约或批准的客户端调用。[NOF](../../glossary.md#nof) 项目复用框架注册的操作、调用管道及请求上下文。[EF Core](../../glossary.md#ef-core) 变更按项目的[迁移](../../glossary.md#migration)流程执行，并在服务实际使用的数据库引擎上验证行为。
+
+  框架已提供应用操作注册、调用管道和结果建模能力时，默认将可独立调用的业务[用例](../../glossary.md#use-case-handler)实现为该框架的应用操作。[NOF](../../glossary.md#nof) 项目将其实现为已注册 `ApplicationService` 容器中的操作。传输端点负责协议细节、输入绑定和响应映射；只有本身属于协议或宿主职责的操作，才可由适配层直接处理。
 
   Application 按操作注册处理器时，由该操作的处理器或用例实现持有专属的[编排](../../glossary.md#use-case-handler)，包括[授权](../../glossary.md#authentication-and-authorization)协调、[事务](../../glossary.md#transaction)边界及领域调用顺序。职责、策略或不变量确实跨用例共用时，将共享实现提取到其所属层。不得仅为让各处理器转发调用而引入与处理器操作一一对应的应用服务。保留必要的框架适配及明确的外部依赖边界。
 

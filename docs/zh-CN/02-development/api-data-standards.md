@@ -9,7 +9,15 @@
 
 - **API-01 MUST（必须）** 定义契约真源：[REST](../../glossary.md#rest) 用 [OpenAPI](../../glossary.md#openapi)，[gRPC](../../glossary.md#grpc) 用 [Protobuf](../../glossary.md#protobuf)，其他 [RPC](../../glossary.md#rpc) 用等效 [Schema](../../glossary.md#schema)。与实现、示例同步版本管理，在 [CI](../../glossary.md#ci-cd) 验证客户端生成和兼容性。[REST](../../glossary.md#rest) 优先用资源名词、一致命名和正确 [HTTP](../../glossary.md#http) 语义（如 `GET /v1/orders/{orderId}`）；记录过滤条件、允许排序字段和带稳定排序的[有界分页](../../glossary.md#pagination)。[Protobuf](../../glossary.md#protobuf) 保留已删除字段的编号和名称。
 - **API-02 MUST（必须）** 记录校验、[鉴权](../../glossary.md#authentication-and-authorization)、[限流](../../glossary.md#rate-limit)、超时和稳定的机器可读错误。[REST](../../glossary.md#rest) 使用 [RFC 9457 Problem Details](../../glossary.md#rfc) 或已记录的既有错误结构。请求无效用 400，未[认证](../../glossary.md#authentication-and-authorization)或[认证](../../glossary.md#authentication-and-authorization)无效用 401，无权限用 403，资源不存在或有意隐藏用 404，状态冲突用 409，[限流](../../glossary.md#rate-limit)用 429，服务端故障用 5xx。[gRPC](../../glossary.md#grpc) 使用标准状态码和安全错误详情。不得暴露堆栈、密钥或[跨租户](../../glossary.md#tenant-isolation)数据。
+
+  在各操作的[契约](../../glossary.md#contract)中声明调用者可处理的预期业务失败；[NOF](../../glossary.md#nof) 项目使用 `FailureCase`。Application 将领域[结果](../../glossary.md#operation-result)映射为声明的分支，Domain 保持独立于 Contract。技术异常与取消由基础设施策略处理，不将其凑入业务失败分支。
+
 - **API-03 MUST（必须）** 兼容性增量应保留对现有受支持客户端的支持。删除、改变语义或默认值、新增必填输入、改变不兼容类型均视为[破坏性变更](../../glossary.md#breaking-change)；通过版本或分阶段迁移处理，通知所有者并走[弃用流程](../05-maintenance/maintenance-standards.md)。协调受影响的 [Schema](../../glossary.md#schema)／包、服务、[UI](../../glossary.md#ui)、[CLI](../../glossary.md#cli)、[SDK](../../glossary.md#sdk)、测试和文档；验证各受影响客户端实际使用的契约版本。
+
+  对外可见的[联合类型](../../glossary.md#union-type)须在契约中定义明确、稳定的[判别值](../../glossary.md#union-type)及各分支的数据结构。不得通过展示文案识别分支。记录受支持客户端如何处理未知分支，分支增删、判别值及载荷变更均按兼容与迁移流程评估。
+
+  例如，`NotificationTarget` 可通过稳定的 `kind` 值区分 `{"kind":"email","address":"recipient@example.com"}` 与 `{"kind":"webhook","url":"https://hooks.example.com/events"}`。
+
 - **API-04 MUST（必须）** 重复副作用有风险的可重试写入须去重。定义[幂等键](../../glossary.md#idempotency)的范围、有效期、请求不匹配时的行为及重放结果，原子处理并发重复请求。客户端只在总时间预算内重试符合条件的操作，并遵循重试提示。
 - **DAT-01 MUST（必须）** 使用一致的 [Schema](../../glossary.md#schema) 命名（新 [SQL](../../glossary.md#sql) [Schema](../../glossary.md#schema) 默认 [snake_case](../../glossary.md#naming-case)）、[稳定主键](../../glossary.md#primary-key)及显式空值、约束和[事务边界](../../glossary.md#transaction)。按真实查询设计索引并评估写入开销。持久化时间点使用 [UTC](../../glossary.md#utc)；按需保留业务时区并记录公开时间和 [ID](../../glossary.md#id) 编码。
 - **DAT-02 MUST（必须）** 将迁移入库审查，在空库及有代表性的旧库升级场景验证，并检查模型／[Schema](../../glossary.md#schema) 漂移。[EF Core](../../glossary.md#ef-core) 使用批准工具和项目启动路径；审查生成 [SQL](../../glossary.md#sql) 及为保护数据而手工调整的部分。增加必填字段、唯一索引或[外键](../../glossary.md#primary-key)前检查历史行。
