@@ -429,6 +429,13 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [UI — User Interface](#ui) | 用户界面 |
 | [TS — TypeScript](#ts) | TypeScript |
 | [I/O — Input/Output](#io) | 输入／输出 |
+| [Model binding / input binding](#model-binding) | 模型绑定／输入绑定 |
+| [Operation result / expected business failure](#operation-result) | 操作结果／预期业务失败 |
+| [Runtime exception / custom exception](#runtime-exception) | 运行时异常／自定义异常 |
+| [Structured error identifier](#structured-error-identifier) | 结构化错误标识 |
+| [Try pattern](#try-pattern) | Try 形式 |
+| [Union type / discriminator / exhaustive handling](#union-type) | 联合类型／判别值／穷尽处理 |
+| [Enumeration (enum) / closed type](#enum) | 枚举／封闭类型 |
 | [TODO — To Do](#todo) | 待办注释 |
 | [Dependency lockfile / locked install](#dependency-lock) | 依赖锁文件／锁定安装 |
 | [Correlation ID](#correlation-id) | 关联 ID |
@@ -531,6 +538,54 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** Operations that interact with resources such as files, networks or databases. Use the applicable timeout and cancellation controls.
 
 **中：** 访问文件、网络、数据库等资源的操作，应使用适用的超时与取消控制。
+
+### Operation result
+
+**Operation result / expected business failure · 操作结果／预期业务失败**
+
+**EN:** An explicit success or failure outcome with the data needed by its caller. An expected business failure is a known rejection the caller can handle, such as a missing resource or a disallowed state change. A typed failure branch gives a particular rejection its own type and relevant data; common fields alone do not imply shared domain meaning. Business failures are distinct from technical faults or cancellation. A result need not be a particular generic wrapper type.
+
+**中：** 显式表示成功或失败并携带调用者所需数据的操作结局。预期业务失败是调用者可处理的已知拒绝，例如资源不存在或状态不允许变更。强类型失败分支为具体拒绝定义自身类型及相关数据；仅有相同字段不代表共享领域含义。业务失败不同于技术故障或取消。结果不限定为某一种泛型包装类型。
+
+### Runtime exception
+
+**Runtime exception / custom exception · 运行时异常／自定义异常**
+
+**EN:** A typed runtime condition propagated through the language's exception-handling mechanism. Platform and standard-library types express established meanings; a custom type adds a distinction that callers need when existing types are insufficient. Internal exception types and diagnostic messages are separate from stable public error codes. This use of exception differs from a [policy waiver](#exception).
+
+**中：** 通过语言异常处理机制传播的带类型运行时状况。平台和标准库类型表达既有语义；已有类型不足时，自定义类型增加调用方需要区分的含义。内部异常类型及诊断消息与稳定的公开错误码分开。此处的异常不同于政策上的[例外豁免](#exception)。
+
+### Structured error identifier
+
+**Structured error identifier · 结构化错误标识**
+
+**EN:** A documented machine-readable error identifier supplied by an underlying platform or provider as a structured field or value. It can be a string or number; classification follows its documented meaning rather than diagnostic message wording or an ad hoc tag. The relevant adapter interprets it without coupling internal business flow to transport status codes.
+
+**中：** 底层平台或提供方通过结构化字段或值提供、有文档说明的机器可读错误标识。它可以是字符串或数字；分类依据其有文档说明的含义，而非诊断消息文案或临时标签。由对应适配层解释它，避免内部业务流程与传输状态码耦合。
+
+### Try pattern
+
+**Try pattern · Try 形式**
+
+**EN:** An API shape that makes expected failure a normal return path instead of an exception, preferred when callers only need to distinguish success from failure. In C#, `TryXxx` may communicate success with `bool` and an `out` value, or return a named result containing the outcome and relevant data. The form should fit the operation and its callers rather than a fixed count of parameters; callers needing distinct meaningful failure cases use a declared typed result and closed case model.
+
+**中：** 将预期失败表达为正常返回路径而非异常的 API 形式，适合优先用于调用方只需区分成功与失败的情况。在 C# 中，`TryXxx` 可用 `bool` 表达成功与否并通过 `out` 返回值，也可返回包含结果及相关数据的具名类型。具体形式应适合操作与调用方，不取决于固定的参数数量；需要区分多个有意义失败的调用方使用已声明的类型化结果及封闭分支模型。
+
+### Enum
+
+**Enumeration (enum) / closed type · 枚举／封闭类型**
+
+**EN:** An enum gives names to a finite set of choices. A closed type defines its permitted alternatives explicitly, which may instead use a union when alternatives carry different data. Some languages allow unnamed underlying enum values, so boundary validation and documented unknown-value handling remain necessary. Stored numbers and public serialized labels are separate representations whose meanings must stay compatible.
+
+**中：** 枚举为有限选项赋予名称。封闭类型显式定义允许的候选分支；分支携带不同数据时也可用联合类型表达。有些语言允许枚举取未命名的底层值，因此仍需边界校验及明确的未知值处理。存储数值与对外序列化名称是不同表示，须保持各自语义兼容。
+
+### Union type
+
+**Union type / discriminator / exhaustive handling · 联合类型／判别值／穷尽处理**
+
+**EN:** A type representing exactly one of a finite set of alternatives, each of which may have a different data shape. Each branch carries its meaningful payload, with required fields mandatory and nullable fields reserved for optional values within that branch. Exhaustive handling accounts for every declared case. A discriminator identifies the active case through an explicit field or protocol-defined marker and its value, especially across an external contract. It is part of the contract's meaning and is distinct from display text. Use language or framework support available in the project's pinned toolchain.
+
+**中：** 表示有限候选分支中恰好一个分支的类型，各分支可以具有不同的数据结构。分支携带自身有意义的载荷，必需字段必须提供，可空字段仅用于本分支内的可缺省值。穷尽处理覆盖每一个已声明分支。判别标记通过明确的字段或协议规定的标记及其取值识别实际分支，尤其用于对外契约；它属于契约语义，不等同于展示文案。使用项目固定工具链已支持的语言或框架能力。
 
 ### TODO
 
@@ -674,6 +729,7 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Build provenance](#provenance) | 构建来源证明 |
 | [TLS — Transport Layer Security](#tls) | 传输层安全协议 |
 | [Authentication / authorization](#authentication-and-authorization) | 认证／授权 |
+| [CSRF — Cross-Site Request Forgery / antiforgery token](#csrf) | 跨站请求伪造／防伪令牌 |
 | [OIDC — OpenID Connect](#oidc) | OpenID Connect 身份认证协议 |
 | [Tenant isolation](#tenant-isolation) | 租户隔离 |
 
@@ -801,9 +857,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **RBAC — Role-Based Access Control · 基于角色的访问控制**
 
-**EN:** Assign permissions to roles and grant roles to actors. This is one way to enforce scoped access and least privilege.
+**EN:** Assign permissions to roles and grant roles to actors. This is one way to enforce scoped access and least privilege. A scoped role assignment relates an actor, a role and the authorization scope in which it applies. That scope owns grant/revocation semantics, uniqueness and audit requirements; the relationship need not use a universal database table layout.
 
-**中：** 权限赋予角色，角色再授予主体；这是实现限域访问和最小权限的一种方式。
+**中：** 权限赋予角色，角色再授予主体；这是实现限域访问和最小权限的一种方式。范围内的角色关联表达主体、角色及其生效的授权范围。该范围负责授予／撤销语义、唯一性与审计要求；关联不限定为统一的数据库表结构。
 
 ### Least privilege
 
@@ -885,6 +941,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **中：** 认证确定调用者是谁；授权决定调用者能操作或访问什么。
 
+### CSRF
+
+**CSRF — Cross-Site Request Forgery / antiforgery token · 跨站请求伪造／防伪令牌**
+
+**EN:** An attack that causes a browser to send an unintended request using credentials the browser supplies automatically. An antiforgery token participates in request validation to help prevent this attack; it is not a business identifier or an authentication credential. See the [ASP.NET Core explanation](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery).
+
+**中：** 利用浏览器自动携带的凭据，使其发出非用户本意请求的攻击。防伪令牌参与请求校验，帮助防范此类攻击；它不是业务标识或身份认证凭据。参见 [ASP.NET Core 说明](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery)。
+
 ### OIDC
 
 **OIDC — OpenID Connect · OpenID Connect 身份认证协议**
@@ -907,9 +971,12 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | --- | --- |
 | [API — Application Programming Interface](#api) | 应用程序编程接口 |
 | [Interface contract](#contract) | 接口契约 |
+| [DTO — Data Transfer Object](#dto) | 数据传输对象 |
 | [Schema](#schema) | 模式／结构定义 |
 | [REST — Representational State Transfer](#rest) | 表述性状态转移 |
 | [HTTP — Hypertext Transfer Protocol](#http) | 超文本传输协议 |
+| [multipart/form-data](#multipart) | 分部分表单数据 |
+| [Cookie](#cookie) | HTTP 状态数据 |
 | [RFC — Request for Comments](#rfc) | 互联网技术文档编号体系 |
 | [OpenAPI Specification](#openapi) | OpenAPI 接口描述规范 |
 | [RPC — Remote Procedure Call](#rpc) | 远程过程调用 |
@@ -920,13 +987,26 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [Idempotency / idempotency key](#idempotency) | 幂等／幂等键 |
 | [SQL — Structured Query Language](#sql) | 结构化查询语言 |
 | [EF Core — Entity Framework Core](#ef-core) | Entity Framework Core 数据访问框架 |
+| [Fluent API](#fluent-api) | 链式配置接口 |
+| [nameof expression](#nameof) | 名称表达式 |
 | [Primary key](#primary-key) | 主键 |
 | [Database transaction](#transaction) | 数据库事务 |
+| [Unit of work](#unit-of-work) | 工作单元 |
+| [Application write Store / persistence session](#persistence-session) | 应用写入存储接口／持久化会话 |
+| [Domain repository](#domain-repository) | 领域仓储 |
+| [ORM — Object-Relational Mapping / query provider](#orm) | 对象关系映射／查询提供器 |
 | [Schema or data migration](#migration) | 结构迁移／数据迁移 |
+| [First-deployment baseline](#first-deployment-baseline) | 首次部署基线 |
 | [Backfill](#backfill) | 回填 |
 | [Expand and contract](#expand-and-contract) | 先扩展后收紧 |
 | [UTC — Coordinated Universal Time](#utc) | 协调世界时 |
 | [ID — Identifier](#id) | 标识符 |
+| [ID generation / identity / sequence](#id-generation) | ID 生成／数据库自增／序列 |
+| [Persistence mapping / round trip](#persistence-mapping) | 持久化映射／往返转换 |
+| [Change-tracking comparer / snapshot](#change-tracking-comparer) | 变更跟踪比较器／快照 |
+| [Derived column / computed column](#derived-column) | 派生列／计算列 |
+| [Reference integrity / orphaned reference](#reference-integrity) | 引用完整性／孤立引用 |
+| [Owned entity / ownership mapping](#owned-entity) | 拥有型实体／拥有型映射 |
 
 ### API
 
@@ -936,6 +1016,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **中：** 程序调用另一组件或服务的约定边界，契约包括输入、输出、错误及兼容性。
 
+### Model binding
+
+**Model binding / input binding · 模型绑定／输入绑定**
+
+**EN:** Reading transport data and converting it into an operation's input values or model. Frameworks may automate this process; manual binding is appropriate when the default mechanism does not support the required representation. Binding is separate from executing the business use case and its validation and authorization rules.
+
+**中：** 读取传输数据，并将其转换为操作的输入值或模型的过程。框架可自动完成此过程；默认机制不支持所需表示时，可手工绑定。绑定与业务用例及其校验、授权规则的执行是不同职责。
+
 ### Contract
 
 **Interface contract · 接口契约**
@@ -943,6 +1031,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** The agreed observable behavior of an interface. A schema describes shape; semantics, errors, timing and compatibility can also be part of the contract.
 
 **中：** 接口可观察行为的约定。Schema 描述结构；语义、错误、时序和兼容性也可属于契约。
+
+### DTO
+
+**DTO — Data Transfer Object · 数据传输对象**
+
+**EN:** A data shape used to carry values across an interface or process boundary. `Dto` and `DTO` are naming suffixes that describe this technical role, not the business meaning of the data. A contract model can serve this role while using a meaningful name such as `OrderSummary`.
+
+**中：** 用于跨接口或进程边界传递数据的结构。`Dto` 和 `DTO` 是说明该技术角色的命名后缀，不表示数据的业务含义。契约模型可采用 `OrderSummary` 等有意义的名称，同时承担数据传输职责。
 
 ### Schema
 
@@ -960,6 +1056,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **中：** 一种分布式系统架构风格；本文中的 REST API 以资源建模，并一致使用 HTTP 方法、状态码与资源表示。
 
+### Cookie
+
+**Cookie · HTTP 状态数据**
+
+**EN:** Data a server can ask a user agent to retain and send with later matching HTTP requests, using `Set-Cookie` and `Cookie` headers. It can carry a session credential or other state; its protocol representation is separate from the application's identity decisions. See [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265.html).
+
+**中：** 服务器可通过 `Set-Cookie` 让用户代理保存，并通过后续匹配请求的 `Cookie` 标头回传的数据。它可以承载会话凭据或其他状态，其协议表示与应用的身份决策是不同职责。参见 [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265.html)。
+
+### Multipart
+
+**multipart/form-data · 分部分表单数据**
+
+**EN:** A media type that carries named parts within one request, commonly form values and file content. Each part can describe its own content type. The adapter maps those parts to the operation's inputs; sharing one request does not guarantee that all storage changes commit or roll back together. See [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578.html).
+
+**中：** 在同一请求中携带多个有名称部分的媒体类型，常用于表单值及文件内容。各部分可说明自身内容类型。适配器将这些部分映射为操作输入；共用一个请求不保证各项存储变更一起提交或回滚。参见 [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578.html)。
+
 ### HTTP
 
 **HTTP — Hypertext Transfer Protocol · 超文本传输协议**
@@ -972,9 +1084,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **RFC — Request for Comments · 互联网技术文档编号体系**
 
-**EN:** RFCs are numbered publications; not every RFC is a standard. RFC 9457 defines a structured HTTP problem-details format for communicating API errors.
+**EN:** RFCs are numbered publications; not every RFC is a standard. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) defines the HTTP Problem Details error format. Its `type` identifies the problem; the default `about:blank` adds no semantics beyond the HTTP status. `title` and `detail` are human-readable text, not identifiers for program decisions.
 
-**中：** RFC 是带编号的出版物，并非每篇都是标准。RFC 9457 定义了表达 API 错误的 HTTP 问题详情结构。
+**中：** RFC 是带编号的出版物，并非每篇都是标准。[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) 定义了 HTTP Problem Details（问题详情）错误结构。其中 `type` 标识问题，默认的 `about:blank` 不增加超出 HTTP 状态的语义；`title` 和 `detail` 是供人阅读的文本，不是决定程序行为的标识。
 
 ### OpenAPI
 
@@ -1036,9 +1148,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **SQL — Structured Query Language · 结构化查询语言**
 
-**EN:** A language for defining, querying and modifying data in relational database systems.
+**EN:** A language for defining, querying and modifying data in relational database systems. Parameterized SQL binds data values separately from the command text. Table/column names and other structural choices use fixed, trusted mappings rather than value parameters or raw input. See the [query-safety guidance](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).
 
-**中：** 用于在关系型数据库中定义结构、查询和修改数据的语言。
+**中：** 用于在关系型数据库中定义结构、查询和修改数据的语言。参数化 SQL 将数据值与命令文本分开绑定。表名、列名及其他结构性选择使用固定且可信的映射，不作为值参数，也不直接采用原始输入。参见[查询安全指引](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)。
 
 ### EF Core
 
@@ -1047,6 +1159,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A .NET object-relational mapper that maps application models to data stores and provides schema migration tooling.
 
 **中：** .NET 对象关系映射框架，将应用模型映射到数据存储，并提供 Schema 迁移工具。
+
+### Fluent API
+
+**Fluent API · 链式配置接口**
+
+**EN:** An interface whose method calls can be chained to express configuration. In EF Core, `ModelBuilder` configures mappings in `DbContext.OnModelCreating`; separate `IEntityTypeConfiguration<T>` implementations can hold cohesive entity configuration. See [EF Core model configuration](https://learn.microsoft.com/en-us/ef/core/modeling/).
+
+**中：** 通过连续调用方法表达配置的接口。在 EF Core 中，`ModelBuilder` 可在 `DbContext.OnModelCreating` 内配置映射；独立的 `IEntityTypeConfiguration<T>` 实现可承载职责完整的实体配置。参见 [EF Core 模型配置](https://learn.microsoft.com/en-us/ef/core/modeling/)。
+
+### Nameof
+
+**nameof expression · 名称表达式**
+
+**EN:** A C# expression that produces a symbol's unqualified name as a compile-time string constant, such as `nameof(Order)`. It binds the string to the referenced symbol; it does not migrate stored data or rewrite handwritten SQL. See the [C# nameof reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/nameof).
+
+**中：** 在编译时生成符号非限定名称字符串常量的 C# 表达式，例如 `nameof(Order)`。它让字符串与所引用的符号关联，不会迁移存储数据或改写手写 SQL。参见 [C# nameof 参考](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/nameof)。
 
 ### Primary key
 
@@ -1060,9 +1188,41 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **Database transaction · 数据库事务**
 
-**EN:** A group of operations whose changes commit together or are rolled back together. Isolation governs how concurrent transactions interact.
+**EN:** A group of operations whose changes commit together or are rolled back together. Isolation governs how concurrent transactions interact. Database locks coordinate concurrent access to resources; their scope and lifetime depend on the database engine and transaction mode.
 
-**中：** 一组一起提交或回滚的操作；隔离规则决定并发事务之间如何相互影响。
+**中：** 一组一起提交或回滚的操作；隔离规则决定并发事务之间如何相互影响。数据库锁协调对资源的并发访问，其作用域及生命周期取决于数据库引擎与事务模式。
+
+### Unit of work
+
+**Unit of work · 工作单元**
+
+**EN:** A coordination scope for persistence changes and their completion. The selected framework defines its lifetime and relationship to database transactions; ownership and commit/rollback behavior must be explicit. It is a separate responsibility from a repository's domain-specific access operations.
+
+**中：** 协调持久化变更及其完成过程的范围。所选框架定义其生命周期及与数据库事务的关系，所有权和提交／回滚行为须明确。它与仓储提供领域访问操作的职责分开。
+
+### Persistence session
+
+**Application write Store / persistence session · 应用写入存储接口／持久化会话**
+
+**EN:** In an interface-based layered persistence architecture, a write Store can combine a domain repository contract with persistence-session capabilities. The session provides the selected stack's change-saving and transaction operations. Stores participating in one business transaction share the scoped infrastructure session, while the use case owns coordination and the commit decision. A pure query interface does not require those write capabilities.
+
+**中：** 在采用接口的分层持久化架构中，写入 Store 可组合领域仓储契约与持久化会话能力。会话提供所选技术栈的变更保存与事务操作。参与同一业务事务的 Store 共享作用域内的基础设施会话，用例负责协调和提交决定。纯查询接口无需承担这些写入能力。
+
+### Domain repository
+
+**Domain repository · 领域仓储**
+
+**EN:** An abstraction for the persisted aggregates or facts needed by domain rules. A Domain-owned interface expresses the minimum business semantics those rules require, with its implementation outside Domain. An Application storage interface can extend it for use case needs. This is a persistence concept, distinct from a Git repository.
+
+**中：** 抽象领域规则需要的持久化聚合或事实。由 Domain 持有的接口表达规则所需的最小业务语义，实现位于 Domain 之外。Application 的存储接口可按用例需要扩展它。这里指持久化概念，与 Git 代码仓库不同。
+
+### ORM
+
+**ORM — Object-Relational Mapping / query provider · 对象关系映射／查询提供器**
+
+**EN:** ORM maps application objects to relational storage. A query provider translates query expressions into operations on a data source. Exposing provider-specific contracts or types makes a caller depend on that query or persistence engine rather than a domain-semantic interface.
+
+**中：** ORM 将应用对象映射到关系型存储；查询提供器将查询表达式转换为数据源上的操作。暴露提供器专属契约或类型，会使调用者依赖查询或持久化引擎，而非表达领域语义的接口。
 
 ### Migration
 
@@ -1071,6 +1231,14 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A controlled change to database structures or existing data. Rehearse it with representative data and plan verification and recovery.
 
 **中：** 对数据库结构或现有数据的受控更改。用代表性数据演练，并计划验证及恢复。
+
+### First deployment baseline
+
+**First-deployment baseline · 首次部署基线**
+
+**EN:** The current schema and contract starting point verified by installation into an empty environment before distribution or deployment. The [eligibility conditions](en/02-development/api-data-standards.md#first-deployment-baseline) distinguish unsupported internal intermediate designs from published state; the term does not authorize changing published migrations or history.
+
+**中：** 分发或部署前，通过空环境安装验证的当前结构与契约起点。[适用条件](zh-CN/02-development/api-data-standards.md#first-deployment-baseline)区分无需支持的内部中间方案与已发布状态；该术语不授予修改已发布迁移或历史的权限。
 
 ### Backfill
 
@@ -1104,11 +1272,63 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **中：** 在约定范围内标识对象、记录或事件的值。ID 可以不携带业务含义，对外暴露时其序列化方式属于公开契约。
 
+### ID generation
+
+**ID generation / identity / sequence · ID 生成／数据库自增／序列**
+
+**EN:** A strategy for assigning identifiers within a declared uniqueness scope. Its generation authority may be the application or the database. An identity column asks the database to generate a value for an inserted row; a sequence supplies values from a database-managed series. Multiple running instances must use the coordination required by the selected strategy, including across restarts and existing data. These are strategy choices, not a universal preference for one storage mechanism.
+
+**中：** 在约定唯一性范围内分配标识符的策略，生成来源可以在应用侧或数据库侧。identity 列由数据库为插入行生成值，序列从数据库维护的序列中提供值。多个运行实例须采用所选策略要求的协调机制，并覆盖重启与既有数据场景。这些是策略选择，不代表普遍偏好某种存储机制。
+
+### Change tracking comparer
+
+**Change-tracking comparer / snapshot · 变更跟踪比较器／快照**
+
+**EN:** Logic a persistence framework uses to compare tracked values, compute matching hashes and capture a baseline snapshot for later change detection. Its equality and snapshot semantics must agree, particularly for mutable values; a custom converter does not always require a custom comparer. See the [EF Core explanation](https://learn.microsoft.com/en-us/ef/core/modeling/value-comparers).
+
+**中：** 持久化框架用于比较被跟踪值、计算一致哈希及捕获基线快照以便后续检测变更的逻辑。相等与快照语义须一致，尤其涉及可变值时；自定义转换器并不总是需要自定义比较器。参见 [EF Core 说明](https://learn.microsoft.com/en-us/ef/core/modeling/value-comparers)。
+
+### Derived column
+
+**Derived column / computed column · 派生列／计算列**
+
+**EN:** A column whose value is derived from other authoritative data. It may be computed by the database or maintained as a stored projection. A computed column is one provider-supported form; storage, refresh and indexing capabilities depend on the database. See [EF Core computed-column examples](https://learn.microsoft.com/en-us/ef/core/modeling/generated-properties#computed-columns).
+
+**中：** 其值由其他权威数据推导而来的列，可由数据库计算，也可作为存储投影维护。计算列是提供程序支持的一种形式；存储、刷新和索引能力取决于数据库。参见 [EF Core 计算列示例](https://learn.microsoft.com/en-us/ef/core/modeling/generated-properties#computed-columns)。
+
+### Persistence mapping
+
+**Persistence mapping / round trip · 持久化映射／往返转换**
+
+**EN:** The conversion between a domain representation and its stored form. A round trip writes a supported domain value and reads it back with its meaning preserved; upgrade tests also cover previously stored data. The mapping's constraints and supported queries matter as well as serialization. Its physical layout depends on the provider and requirements, rather than a universal single-column rule.
+
+**中：** 领域表示与存储形式之间的转换。往返转换要求写入并读回受支持的领域值后保留其含义，升级测试还需覆盖既有存储数据。除序列化外，映射的约束及可支持的查询同样重要。物理布局由提供方与需求决定，不统一限定为单列。
+
+### Reference integrity
+
+**Reference integrity / orphaned reference · 引用完整性／孤立引用**
+
+**EN:** The requirement that a stored reference points to an existing target allowed by its scope. An orphaned reference has no existing target. The chosen architecture assigns enforcement to database constraints or application rules and defines concurrency guarantees and prevention, detection and resolution responsibilities.
+
+**中：** 存储的引用应指向确实存在且处于允许作用域内的目标。孤立引用指向的目标已不存在。所选架构将维护责任交给数据库约束或应用规则，并明确并发保证，以及预防、发现和处理的职责。
+
+### Owned entity
+
+**Owned entity / ownership mapping · 拥有型实体／拥有型映射**
+
+**EN:** A persistent dependent whose lifecycle belongs to its owner. Framework ownership mappings may maintain the necessary internal relationships. A separate row or local key does not by itself turn an owned part into an independently managed aggregate; independent cross-aggregate links use the project's declared reference policy.
+
+**中：** 生命周期从属于所有者的持久化组成部分。框架的拥有型映射可以维护所需的内部关系。拥有型部分不会仅因有独立行或局部键而成为独立管理的聚合；独立聚合之间的引用采用项目声明的引用策略。
+
 ## 运维与维护 · Operations and maintenance
 
 | English term / abbreviation | 中文规范用语 |
 | --- | --- |
 | [Observability](#observability) | 可观测性 |
+| [Instrumentation](#instrumentation) | 插桩 |
+| [Gateway / proxy](#gateway-and-proxy) | 网关／代理 |
+| [Distributed tracing / span / trace context](#distributed-tracing) | 分布式追踪／跨度／链路上下文 |
+| [Metric dimension / cardinality](#metric-cardinality) | 指标维度／基数 |
 | [Runbook](#runbook) | 运维操作手册 |
 | [On-call](#on-call) | 值班 |
 | [Incident commander](#incident-commander) | 故障指挥人 |
@@ -1125,6 +1345,38 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** The ability to investigate system behavior from signals such as logs, metrics and traces. It supports diagnosis beyond known alert conditions.
 
 **中：** 通过日志、指标、链路追踪等信号理解系统行为，可用于排查未被预设告警覆盖的问题。
+
+### Gateway and proxy
+
+**Gateway / proxy · 网关／代理**
+
+**EN:** An intermediary that receives and forwards requests to another component. A gateway commonly provides an entry point with routing or policy checks. Such components may emit access logs and telemetry before the application handles a request, so their data-capture settings need their own review.
+
+**中：** 接收请求并转发给另一组件的中间组件。网关通常提供带路由或策略检查的入口。这些组件可能在应用处理请求前发出访问日志及遥测，因此其数据采集配置须单独审查。
+
+### Instrumentation
+
+**Instrumentation · 插桩**
+
+**EN:** Code or framework hooks that produce telemetry about operations. Automatic instrumentation commonly covers requests and dependency calls; manual instrumentation adds signals with distinct business meaning or fills coverage gaps. Overlapping instrumentation needs clear ownership to avoid duplicate signals.
+
+**中：** 产生操作遥测的代码或框架挂钩。自动插桩通常覆盖请求与依赖调用；手工插桩补充不同的业务语义或采集缺口。重叠插桩须明确责任，避免重复信号。
+
+### Distributed tracing
+
+**Distributed tracing / span / trace context · 分布式追踪／跨度／链路上下文**
+
+**EN:** Connecting timed operations, called spans, across components to investigate a flow. Propagated trace context or explicit links can relate asynchronous work without requiring one long-lived trace. Correlation data must remain nonsensitive. [W3C Trace Context](https://www.w3.org/TR/trace-context/) defines a portable request-context format.
+
+**中：** 关联跨组件的计时操作（跨度），以调查一个流程。传播链路上下文或使用显式关联链接，可关联异步工作，无需维持单条长时间持续的调用链。关联数据须保持不敏感。[W3C Trace Context](https://www.w3.org/TR/trace-context/) 定义了可移植的请求上下文格式。
+
+### Metric cardinality
+
+**Metric dimension / cardinality · 指标维度／基数**
+
+**EN:** A dimension is a label used to group metric measurements; cardinality is the number of distinct value combinations. Per-request identifiers and raw URLs can make it grow without useful bounds. Keep dimensions and value sets reviewed and bounded; a retry count or queue-wait duration is a measurement, not a unique label. See the [metrics explanation](https://opentelemetry.io/docs/concepts/signals/metrics/).
+
+**中：** 维度是用于分组指标测量值的标签；基数是不同取值组合的数量。逐请求标识与原始 URL 可能使其无有效上界地增长。维度及取值集合须经审查并保持有限；重试计数或队列等待时长是测量值，不是唯一标签。参见[指标说明](https://opentelemetry.io/docs/concepts/signals/metrics/)。
 
 ### Runbook
 
@@ -1245,20 +1497,25 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **Telemetry · 遥测**
 
-**EN:** Operational signals emitted for collection and analysis, such as logs, metrics and traces. They must not carry unauthorized sensitive data.
+**EN:** Operational signals emitted for collection and analysis, such as logs, metrics and traces. They must not carry sensitive data or raw request, response or job payloads.
 
-**中：** 为收集和分析而输出的运行信号，如日志、指标和链路追踪，不得包含未经授权的敏感数据。
+**中：** 为收集和分析而输出的运行信号，如日志、指标和链路追踪，不得包含敏感数据及原始请求、响应或作业载荷。
 
 ## 技术栈 · Technology stack
 
 | English term / abbreviation | 中文规范用语 |
 | --- | --- |
 | [ASP.NET Core](#asp-net-core) | ASP.NET Core 应用框架 |
+| [Dependency injection (DI)](#dependency-injection) | 依赖注入 |
+| [Hosted service / background service](#hosted-service) | 托管服务／后台服务 |
 | [Blazor](#blazor) | Blazor 组件框架 |
 | [Component library](#component-library) | 组件库 |
 | [CSS — Cascading Style Sheets](#css) | 层叠样式表 |
 | [Design token](#design-token) | 设计变量 |
 | [Layered architecture](#layered-architecture) | 分层架构 |
+| [Aggregate / aggregate root](#aggregate) | 聚合／聚合根 |
+| [Value object](#value-object) | 值对象 |
+| [Use case handler / orchestration](#use-case-handler) | 用例处理器／用例编排 |
 | [Node.js](#node-js) | Node.js 运行时 |
 | [NOF](#nof) | NOF 应用框架 |
 | [NuGet](#nuget) | NuGet 包管理 |
@@ -1267,6 +1524,22 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | [React](#react) | React 界面库 |
 | [Vite](#vite) | Vite 前端构建工具 |
 | [Vue](#vue) | Vue 前端框架 |
+
+### Dependency injection
+
+**Dependency injection (DI) · 依赖注入**
+
+**EN:** Supplying a component's dependencies from outside it, commonly through a container. A registration tells the container how to resolve a service and manage its lifetime. Duplicate registrations can affect single-service resolution or collections; intentional multiple implementations and aliases are separate design choices. See [.NET service registration](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration).
+
+**中：** 从组件外部提供其依赖的方式，通常由容器完成。注册告知容器如何解析服务及管理生命周期。重复注册可能影响单个服务的解析或服务集合；有意提供多个实现及别名属于另外的设计选择。参见 [.NET 服务注册](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration)。
+
+### Hosted service
+
+**Hosted service / background service · 托管服务／后台服务**
+
+**EN:** A component whose startup and shutdown are managed by an application host. In .NET, `IHostedService` defines that lifecycle and `BackgroundService` provides a base for long-running background work. A hosted service may instead perform bounded startup work; it is not necessarily a continuously running loop. See [.NET Generic Host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host).
+
+**中：** 由应用宿主管理启动及停止的组件。在 .NET 中，`IHostedService` 定义该生命周期，`BackgroundService` 为长时间后台工作提供基类。托管服务也可以执行有界的启动任务，不一定是持续运行的循环。参见 [.NET 通用宿主](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)。
 
 ### ASP NET Core
 
@@ -1316,6 +1589,30 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **中：** 按职责组织代码，为业务规则、用例编排、对外契约和运行时装配划定边界，并约定依赖方向。
 
+### Aggregate
+
+**Aggregate / aggregate root · 聚合／聚合根**
+
+**EN:** A domain consistency boundary containing related entities and [value objects](#value-object). An entity has its own identity; a value object is defined by its values. The aggregate root is the entity through which changes are coordinated to protect the aggregate's invariants, meaning rules that must remain true. Directory ownership follows the modeled aggregate; sharing a business capability alone does not make types part of one aggregate.
+
+**中：** 包含相关实体和[值对象](#value-object)的领域一致性边界。实体具有自身身份，值对象由其取值定义。聚合根是协调聚合变更、维护聚合不变量（必须始终成立的规则）的入口实体。目录归属遵循已建模的聚合；同属一个业务能力不代表相关类型属于同一聚合。
+
+### Value object
+
+**Value object · 值对象**
+
+**EN:** A domain value whose meaning, validation and comparison are defined by its contents rather than an independent entity lifecycle. It can represent a business identifier without becoming the identified entity. For example, a `CustomerName` can own name validation and comparison rules, and an `OrderId` can prevent mixing identifiers from different concepts. Values without such meaning need not acquire a wrapper type.
+
+**中：** 按内容定义含义、校验与比较规则的领域值，不具有实体那样独立的生命周期。它可以表达业务标识，但不会因此成为被标识的实体。例如，`CustomerName` 可维护姓名的校验与比较规则，`OrderId` 可避免混用不同概念的标识。没有这类语义的值无需增加包装类型。
+
+### Use case handler
+
+**Use case handler / orchestration · 用例处理器／用例编排**
+
+**EN:** A use case implements an application operation; a handler is the implementation registered to receive that operation's request. Orchestration coordinates authorization, transaction boundaries and domain calls for that operation. Framework adapters may call a use case implementation without making the adapter the owner of its business rules.
+
+**中：** 用例实现一个应用操作；处理器是注册来接收该操作请求的实现。用例编排负责协调该操作的授权、事务边界及领域调用。框架适配器可以调用用例实现，但适配器不因此成为业务规则的归属层。
+
 ### Node js
 
 **Node.js · Node.js 运行时**
@@ -1328,9 +1625,9 @@ Explaining terminology is a requirement for engineering documents. See [English 
 
 **NOF · NOF 应用框架**
 
-**EN:** A .NET application framework that provides facilities such as request handling, remote-call contracts, generated clients and host integration.
+**EN:** A .NET application framework with application operations, invocation policies, contract results, value objects and host integration. `ApplicationService` defines operation containers; `FailureCase` declares expected operation failures. Its value object support includes `IValueObject<T>` and source generation. Follow the capabilities of the project's pinned framework version.
 
-**中：** 提供请求处理、远程调用契约、客户端生成与宿主集成等能力的 .NET 应用框架。
+**中：** 提供应用操作、调用策略、契约结果、值对象及宿主集成等能力的 .NET 应用框架。`ApplicationService` 用于定义操作容器；`FailureCase` 声明操作的预期失败。值对象能力包括 `IValueObject<T>` 及源码生成。按项目固定框架版本支持的能力使用。
 
 ### NuGet
 
@@ -1385,6 +1682,10 @@ Explaining terminology is a requirement for engineering documents. See [English 
 | English term / abbreviation | 中文规范用语 |
 | --- | --- |
 | [EditorConfig](#editorconfig) | 编辑器配置规范 |
+| [C# namespace](#csharp-namespace) | C# 命名空间 |
+| [Extension block](#extension-block) | 扩展块 |
+| [C# record](#csharp-record) | C# 记录类型 |
+| [Named argument](#named-argument) | 具名参数 |
 | [Prettier](#prettier) | Prettier 格式化工具 |
 | [Stylelint](#stylelint) | Stylelint 样式检查工具 |
 | [JSX](#jsx) | JavaScript 语法扩展 |
@@ -1400,6 +1701,38 @@ Explaining terminology is a requirement for engineering documents. See [English 
 **EN:** A file-based convention for sharing text and formatting settings across editors. Language tools may recognize additional keys, so run the repository's checks to enforce its rules.
 
 **中：** 通过配置文件跨编辑器共享文本与格式规则的规范。语言工具还可能识别扩展键，仓库应运行实际检查来执行规则。
+
+### CSharp namespace
+
+**C# namespace · C# 命名空间**
+
+**EN:** A named scope that contributes to a type's qualified name and organizes its semantic boundary. It is declared in source and need not reproduce the file's folder path. The project root namespace can be sufficient; published qualified names remain part of compatibility. See the [namespace/folder preference](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0130).
+
+**中：** 参与类型限定名称、表达语义边界的命名范围。它由源码声明，不必复制文件的目录路径。项目根命名空间可以足够表达边界，已发布的限定名称仍受兼容要求约束。参见[命名空间与目录匹配偏好](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0130)。
+
+### Extension block
+
+**Extension block · 扩展块**
+
+**EN:** C# 14's `extension(...)` declaration groups extension members for a receiver type inside a top-level, nongeneric static class. Earlier C# versions declare extension methods with a `this` receiver parameter. The compiler's selected language version determines which syntax is available. See the [C# extension reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/extension).
+
+**中：** C# 14 的 `extension(...)` 声明，在顶级非泛型静态类中按接收类型组织扩展成员。更早的 C# 版本通过带 `this` 的接收参数声明扩展方法。编译器所选语言版本决定可用语法。参见 [C# 扩展声明参考](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/extension)。
+
+### CSharp record
+
+**C# record · C# 记录类型**
+
+**EN:** A C# data type with compiler-provided value equality and copying support. It can have writable members; even an init-only reference can point to mutable data. The declaration alone does not make an object graph deeply immutable. See [C# records](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/records).
+
+**中：** 由 C# 编译器提供值相等比较和复制支持的数据类型。它可以含可写成员；即使引用仅可在初始化时赋值，所引用的数据仍可能可变。单靠类型声明不保证整个对象图的深度不可变。参见 [C# record](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/records)。
+
+### Named argument
+
+**Named argument · 具名参数**
+
+**EN:** A call-site argument written with its formal parameter's name, such as `start: windowStart`, so its purpose is visible without relying only on position. This applies to constructor calls as well as other supported calls. See [C# named arguments](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments).
+
+**中：** 调用时标明形参名称的实参，例如 `start: windowStart`，让含义不只依赖参数位置。它适用于构造函数及语言支持的其他调用。参见 [C# 具名参数](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments)。
 
 ### Prettier
 

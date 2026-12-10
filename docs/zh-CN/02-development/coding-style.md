@@ -5,7 +5,15 @@
 这是 C#、[TypeScript](../../glossary.md#ts) 和 [CSS](../../glossary.md#css) 的统一写法。新代码及既有文件中本次修改的部分均按此执行。无关旧代码的格式归一化单独提交审查。
 
 - **STY-01 MUST（必须）** 接入统一 [EditorConfig](../../glossary.md#editorconfig) 并执行项目配置的检查。前端代码使用统一的 [Prettier](../../glossary.md#prettier) 设置，格式校验范围限定在适用的前端文件。局部覆盖时记录文件范围、替代规则和原因。偏离强制要求须遵循[例外流程](../README.md)。配置与书面规则同步维护。
-- **STY-02 MUST（必须）** 根据项目职责选择源码目录结构。领域层按业务能力组织，宿主层按技术职责组织。其他项目按自身职责选择。同级目录采用一致的划分原则。相关代码需要进一步区分时，增设子目录。保留构建框架要求的路径。分开放置生成代码、构建产物及第三方资源。对入库的生成文件记录再生成方法。测试放在被测代码旁或可对应查找的测试目录。
+- **STY-02 MUST（必须）** 根据项目职责选择源码目录结构。分层项目的 Domain 按业务能力组织，Application 与 Host 按技术职责组织。其他项目按自身职责选择。同级目录采用一致的划分原则。显式以单个领域概念或[聚合根](../../glossary.md#aggregate)命名的目录使用单数，业务能力目录按其含义命名。相关代码需要进一步区分时，增设子目录。保留构建框架要求的路径。分开放置生成代码、构建产物及第三方资源。对入库的生成文件记录再生成方法。测试放在被测代码旁或可对应查找的测试目录。
+
+  在显式建模[聚合](../../glossary.md#aggregate)的业务能力内部，以各[聚合根](../../glossary.md#aggregate)作为目录边界，将其拥有的[实体](../../glossary.md#aggregate)、[值对象](../../glossary.md#value-object)及专属领域规则放在一起，如 `Ordering/Order/`。跨聚合的领域概念仅在具有明确共享职责时单独组织。没有聚合模型的代码无需为此引入聚合。
+
+  Application 与 Host 以技术职责作为一级目录，例如 Application 的 `RequestHandlers/`、`Services/` 或 `Stores/`，以及 Host 的 `Endpoints/` 或 `Authentication/`。同类文件较多且进一步分组有助于查找时，再按稳定的领域或功能边界设置子目录，例如 `RequestHandlers/Ordering/CreateOrder.cs` 或 `Endpoints/Ordering/OrderEndpoints.cs`。
+
+  Contract 项目中的 `Models/` 与 `Requests/` 可在分组有助于查找时，各自按稳定业务边界设置子目录。同级目录沿用一致的划分原则，不为分组设置固定的文件数量阈值。
+
+  对规模适中的 [EF Core](../../glossary.md#ef-core) 模型，优先直接在 `DbContext.OnModelCreating` 中按实体分区组织 [Fluent API](../../glossary.md#fluent-api) 映射。避免仅包装这些映射的扩展方法，以及既无复用也不改善可读性的局部变量。模型复杂度使配置形成独立职责时，可提取 `IEntityTypeConfiguration<T>` 或等效配置。已有清晰一致的独立配置仍然有效，不要求无关的批量重组。通过审查检查此组织方式；共享 EditorConfig 没有对应的专门规则。
 
 ## 文本与空白
 
@@ -31,19 +39,25 @@
 | 范围 | 规则 | 示例 |
 | --- | --- | --- |
 | 仓库 | 新仓库与独立文档文件名使用[全小写连字符命名](../../glossary.md#naming-case)。工具按约定识别的文件保留标准名称。 | `order-service`、`docs/order-lifecycle.md`、`README.md` |
-| 源码与测试 | 新仓库使用 `src/` 与 `tests/`。功能代码放在所属功能下，具有明确共用职责后再提取。 | `src/Orders.Domain/Orders/`、`tests/Orders.Domain.Tests/Orders/` |
+| 源码与测试 | 新仓库使用 `src/` 与 `tests/`。相关代码按 STY-02 放在所属技术职责或功能内，具有明确共用职责后再提取。 | `src/Orders.Domain/Orders/`、`tests/Orders.Domain.Tests/Orders/` |
 | C# | 文件名与主类型同名，默认一个文件一个顶级类型。拆分 partial 类型时加表示用途的后缀。 | `OrderService.cs`、`OrderEditor.Validation.cs`、`OrderClient.g.cs` |
-| C# 分层 | 分层服务的 Domain、Application、Contract、Infrastructure 和 Host 放在所属项目或等效目录。使用项目命名空间及有实际意义的子命名空间。移动文件时保留已发布的契约命名空间。 | `Orders.Application/Orders/`、`Orders.Contract/Requests/` |
-| C# 契约 | 操作的请求与直接响应同放在 `<Operation>Request.cs`。共用模型与枚举放在 `Models/`，服务接口放在契约项目根目录。 | `Requests/CreateOrderRequest.cs` 包含 `CreateOrderRequest` 与 `CreateOrderResponse`。 |
+| C# 分层 | 分层服务的 Domain、Application、Contract、Infrastructure 和 Host 放在所属项目或等效目录。使用项目命名空间，确有边界含义时再增加子命名空间。移动文件时保留已发布的契约命名空间和序列化格式。 | `Orders.Application/RequestHandlers/Ordering/`、`Orders.Application/Stores/`、`Orders.Contract/Requests/`；显式建模的[聚合](../../glossary.md#aggregate)可将 `Order.cs` 及其拥有的 `OrderLine.cs` 同放在 `Orders.Domain/Ordering/Order/`。 |
+| C# 契约 | 操作的请求与直接响应同放在 `Requests/` 下的 `<Operation>Request.cs`。共用模型与枚举放在 `Models/`，服务接口放在契约项目根目录。可选子目录遵循 STY-02。 | `Requests/Ordering/CreateOrderRequest.cs` 包含 `CreateOrderRequest` 与 `CreateOrderResponse`；`Models/Ordering/OrderSummary.cs` 包含可复用的 `OrderSummary`。 |
 | [Blazor](../../glossary.md#blazor) | Razor 标记、可选后台代码和隔离样式就近放置。公开静态资源放入 `wwwroot/`。 | `OrderSummary.razor`、`OrderSummary.razor.cs`、`OrderSummary.razor.css` |
 | [Vue](../../glossary.md#vue) 与 [TypeScript](../../glossary.md#ts) | 组件文件用大驼峰。其他模块及功能目录用全小写连字符命名。仅在明确的功能或包入口使用 `index.ts`。 | `src/features/orders/OrderSummary.vue`、`order-client.ts` |
-| 测试 | 在独立测试项目中，单个功能的测试沿用被测源码在源项目内的相对目录结构。用名称或目录区分单元、集成与端到端测试。 | `src/Orders/Payments/OrderService.cs` → `tests/Orders.Tests/Payments/OrderServiceTests.cs` |
+| 测试 | 独立测试项目放在仓库级 `tests/` 或等效的独立测试树中，与生产 `src/` 分离。单个功能的测试沿用被测源码在源项目内的相对目录结构。用名称或目录区分单元、集成与端到端测试。保留所选技术栈要求的其他合理布局。 | `src/Orders/Payments/OrderService.cs` → `tests/Orders.Tests/Payments/OrderServiceTests.cs` |
+
+C# 文件路径用于导航，不必与[命名空间](../../glossary.md#csharp-namespace)逐级对应。项目根命名空间足以表达边界且没有名称冲突时，可沿用根命名空间，尤其是内部 Host 实现。例如，`Orders.Host/Endpoints/Ordering/OrderEndpoints.cs` 可声明 `namespace Orders.Host;`。保留具有实际边界意义的命名空间，已发布名称遵循[兼容规范](api-data-standards.md)。共享 EditorConfig 设置 `dotnet_style_namespace_match_folder = false`，语义边界及名称冲突由审查核对。
 
 文件名、布局、归属和依赖方向由审查或项目结构检查执行。EditorConfig 根据文件路径选择设置。
 
 ## C# 标识符
 
 - **STY-03 MUST（必须）** 遵循下表的命名规则。使用完整领域术语。操作用动词，类型和属性用名词，布尔值优先用肯定式名称，如 `IsEnabled` 或 `hasItems`。异步接口允许时使用 `Async` 后缀。测试名说明行为及预期结果，例如 `CreateOrderRejectsEmptyItems`。
+
+  注册应用操作时，操作契约、实现类及文件使用完整且有业务语义的操作名，不依赖所属服务或父接口补全含义。实现类优先直接采用操作名，不仅为说明处理器角色而机械添加 `Handler`。例如，操作与实现类均使用 `CreateOrder`，实现文件使用 `CreateOrder.cs`，并按 STY-06 配对使用 `CreateOrderRequest` 与 `CreateOrderResponse` 契约类型。保留框架强制的名称，已发布名称按[契约兼容规范](api-data-standards.md)处理。
+
+  [后台托管服务](../../glossary.md#hosted-service)的类型名同时表达其职责和由宿主管理的角色，以便与普通业务服务区分。优先使用相应技术角色名称，例如 .NET `BackgroundService` 实现使用 `ExpiredSessionCleanupBackgroundService`，`IHostedService` 启动任务使用 `SchemaMigrationHostedService`；名称不得暗示实现并未使用的基类或生命周期。通过审查检查这些语义；共享 EditorConfig 没有专门检查此角色区别的规则。
 
 下表给出准确的 `dotnet_naming_rule` 前缀。其 `.symbols`、`.style` 和 `.severity` 属性关联 `dotnet_naming_symbols` 选择器与 `dotnet_naming_style`。模板定义适用类型、可见性、修饰符、前缀及大小写。`IDE0005`、`IDE0055` 和 `IDE1006` 在诊断编号层级沿用工具默认级别。每条自定义命名规则保留其必需的 `.severity` 字段。
 
@@ -65,9 +79,12 @@
 
 - **STY-04 MUST（必须）** 手写 C# 遵循下表映射规则。新建单命名空间文件用文件范围命名空间。含多个命名空间的文件可保留块范围写法，直至拆分。修改导入时删除未使用的 `using`。
 
+  项目选择的 C# 语言版本为 14 或更新版本时，扩展成员统一使用[扩展块](../../glossary.md#extension-block)声明。更低的语言目标使用其支持的扩展语法。按固定工具链及项目的 `LangVersion` 设置确定所选语言版本。声明形式由审查核对，共享 EditorConfig 没有对应的扩展块偏好设置。
+
 | 写法 | EditorConfig 键与取值 |
 | --- | --- |
 | 新建单命名空间文件采用文件范围命名空间。 | `csharp_style_namespace_declarations = file_scoped:warning` |
+| 按语义边界选择命名空间，不要求命名空间包含每一级目录。 | `dotnet_style_namespace_match_folder = false` |
 | 将 using 指令放在命名空间外。 | `csharp_using_directive_placement = outside_namespace:warning` |
 | 所有 using 指令统一按字母顺序排列，包括 System。 | `dotnet_sort_system_directives_first = false` |
 | using 指令放在同一组，组内不插空行。 | `dotnet_separate_import_directive_groups = false` |
@@ -123,7 +140,9 @@
 | 确需在当前作用域末尾释放资源时，使用 using 声明。 | `csharp_prefer_simple_using_statement = true:warning` |
 
 - **STY-05 MUST（必须）** 成员按常量与字段、构造器、属性与事件、公开操作、私有辅助方法排列。相关重载就近放置，框架生命周期方法遵循既定顺序。用提前返回处理前置条件，在合适边界处理预期失败。传播取消，等待异步操作，并用 `using` 或 `await using` 释放所拥有的资源。方法签名不足以说明时，记录公开行为、异常及兼容承诺。通过编译器诊断、分析器及审查核对。
-- **STY-06 MUST（必须）** 将契约源码视为对外接口。新 C# [RPC](../../glossary.md#rpc) 契约模型使用属性体记录，由对象初始化器赋值。请求和响应沿用同一操作名称。写入操作只返回调用方需要的最少数据，例如新建资源的 [ID](../../glossary.md#id)。显式做跨层映射，保留消费方使用的名称和编码。遵循[契约兼容规范](api-data-standards.md)。
+- **STY-06 MUST（必须）** 将契约源码视为对外接口。新 C# [RPC](../../glossary.md#rpc) 契约模型使用属性体记录，由对象初始化器赋值。手写契约类型按业务概念、用途或操作语义命名。操作入参与直接响应采用配对的 `<Operation>Request` 与 `<Operation>Response` 名称，复用模型使用可读的名词。新的手写契约类型不得仅为说明传输实现而添加 [Dto/DTO](../../glossary.md#dto) 后缀。写入操作只返回调用方需要的最少数据，例如新建资源的 [ID](../../glossary.md#id)。显式做跨层映射，保留消费方使用的名称和编码。遵循[契约兼容规范](api-data-standards.md)，包括改名影响已发布类型或由协议、生成器规定的名称时。
+
+- **STY-12 SHOULD（推荐）** 对在传输期间设计为保持不可变的手写 C# 请求、响应及其他传输数据，优先使用 [record](../../glossary.md#csharp-record)。沿用 STY-06 的 [RPC](../../glossary.md#rpc) 契约构造规则，以及项目的仅初始化赋值与框架绑定约定。record 本身不保证成员及其引用对象的深度不可变。调用具有多个参数的 record 构造函数时，优先使用[具名参数](../../glossary.md#named-argument)明确语义，尤其是同型、布尔和可空参数。例如，`new DeliveryWindow(start: start, end: end)` 明确各边界的含义。本建议用于新增或本次修改的手写代码；生成代码由生成器维护，无关批量格式调整单独处理。此类选择由审查核对，共享 EditorConfig 没有对应的专用规则。
 
 ## TypeScript 与 Vue 组织
 
@@ -158,4 +177,4 @@
 
 执行项目检查并随变更记录证据。C# 完成还原后，对选定解决方案或项目运行 `dotnet format --verify-no-changes --no-restore`。用已配置的 .NET 工具检查格式和代码写法。格式检查使用与贡献者一致的配置。用单元或集成测试验证受影响行为，并在实际使用场景验证可见的界面变更。验证顺序见[代码开发规范](coding-standards.md)。
 
-[EditorConfig 规范](https://spec.editorconfig.org/) · [C# 格式选项](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/csharp-formatting-options) · [.NET 命名规则](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/naming-rules) · [Prettier 选项](https://prettier.io/docs/options)
+[EditorConfig 规范](https://spec.editorconfig.org/) · [C# 格式选项](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/csharp-formatting-options) · [.NET 命名规则](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/naming-rules) · [C# record](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/records) · [C# 具名参数](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments) · [Prettier 选项](https://prettier.io/docs/options)
